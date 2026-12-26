@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -9,9 +10,9 @@
 
 void BuildingCatalog::load(const QString &directory)
 {
-    const QFileInfoList files = QDir(directory).entryInfoList({"*.json"}, QDir::Files);
-    for (const QFileInfo &file : files)
-        loadFile(file.filePath());
+    QDirIterator it(directory, {"*.json"}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext())
+        loadFile(it.next());
 }
 
 void BuildingCatalog::loadFile(const QString &path)
