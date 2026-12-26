@@ -269,6 +269,8 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
 
     // First click: start a preview that follows the cursor
     if (isStart) {
+        if (isInsideBuilding(target.position))
+            return;
         m_previewBelt = new BeltItem(target);
         scene()->addItem(m_previewBelt);
         return;
@@ -276,7 +278,9 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
 
     // Second click: a belt needs a length and a legal path
     if (BeltItem::samePoint(target.position, m_previewBelt->start().position)
-        || !m_previewBelt->routeTo(target))
+        || !m_previewBelt->routeTo(target, [this](const QPainterPath &line) {
+               return isPathClear(line);
+           }))
         return;
 
     m_previewBelt->setState(BeltItem::State::Placed);
@@ -299,8 +303,10 @@ void PlanView::updateBeltPreview(const QPointF &cursor)
 
     if (!m_previewBelt)
         return;
-    const bool legal = m_previewBelt->routeTo(target)
-                       && !isBlocked(target.position, false);
+    const bool clear = m_previewBelt->routeTo(target, [this](const QPainterPath &line) {
+        return isPathClear(line);
+    });
+    const bool legal = clear && !isBlocked(target.position, false);
     m_previewBelt->setState(legal ? BeltItem::State::Preview : BeltItem::State::Blocked);
 }
 
@@ -364,6 +370,29 @@ bool PlanView::isBlocked(const QPointF &position, bool forStart) const
                     return true;
             }
         }
+    }
+    return false;
+}
+
+bool PlanView::isPathClear(const QPainterPath &centerLine) const
+{
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        const auto *building = dynamic_cast<BuildingItem *>(item);
+        if (building && BeltItem::covers(centerLine, building->footprint()))
+            return false;
+    }
+    return true;
+}
+
+bool PlanView::isInsideBuilding(const QPointF &position) const
+{
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        const auto *building = dynamic_cast<BuildingItem *>(item);
+        if (building
+            && building->footprint().adjusted(0.01, 0.01, -0.01, -0.01).contains(position))
+            return true;
     }
     return false;
 }
@@ -433,6 +462,17 @@ QList<PlanIssue> PlanView::verify() const
                            {first, second}});
         }
     }
+
+    for (QGraphicsItem *item : all) {
+        const auto *belt = dynamic_cast<BeltItem *>(item);
+        if (!belt || belt == m_previewBelt)
+            continue;
+        for (const BuildingItem *building : std::as_const(buildings)) {
+            if (BeltItem::covers(belt->path(), building->footprint()))
+                issues.append({tr("Belt overlapping: %1").arg(describe(building)),
+                               {building->footprint()}});
+        }
+    }
     return issues;
 }
 
@@ -473,6 +513,17 @@ void PlanView::updateOverlaps()
                 break;
             }
         }
+        for (QGraphicsItem *other : all) {
+            const auto *belt = dynamic_cast<BeltItem *>(other);
+            if (belt && belt != m_previewBelt && BeltItem::covers(belt->path(), area))
+                overlapping = true;
+        }
         building->setOverlapping(overlapping);
+    }
+
+    for (QGraphicsItem *item : all) {
+        auto *belt = dynamic_cast<BeltItem *>(item);
+        if (belt && belt != m_previewBelt)
+            belt->setOverlapping(!isPathClear(belt->path()));
     }
 }

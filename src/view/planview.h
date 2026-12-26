@@ -80,6 +80,10 @@ private:
     QList<BeltConnector> freeConnectors(bool forStart) const;
     // True if a belt cannot start (or end) at this point
     bool isBlocked(const QPointF &position, bool forStart) const;
+    // True if a belt following this line crosses no building
+    bool isPathClear(const QPainterPath &centerLine) const;
+    // True if the point lies strictly inside a building
+    bool isInsideBuilding(const QPointF &position) const;
     // Drops the unfinished belt first, leaves the tool if there is none
     void cancelBelt();
     static QPointF snapToGrid(const QPointF &position);

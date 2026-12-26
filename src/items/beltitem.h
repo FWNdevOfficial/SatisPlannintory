@@ -6,6 +6,7 @@
 #include <QPainterPath>
 #include <QPen>
 #include <QtMath>
+#include <functional>
 #include <optional>
 
 // Point where a belt can start or end
@@ -42,9 +43,26 @@ public:
         return QLineF(a, b).length() < 0.01;
     }
 
-    // Draws the path toward the target. When no legal path exists, shows a
-    // straight line and returns false
-    bool routeTo(const BeltConnector &target)
+    // Area covered by a belt following this center line
+    static QPainterPath outline(const QPainterPath &centerLine)
+    {
+        QPainterPathStroker stroker;
+        stroker.setWidth(kWidth);
+        stroker.setCapStyle(Qt::FlatCap);
+        return stroker.createStroke(centerLine);
+    }
+
+    // True if the belt covers part of the area, touching its edge is allowed
+    static bool covers(const QPainterPath &centerLine, const QRectF &area)
+    {
+        return outline(centerLine).intersects(area.adjusted(0.01, 0.01, -0.01, -0.01));
+    }
+
+    // Draws the path toward the target, preferring one that "isClear" accepts.
+    // Returns false when there is none: the preview then shows the refused path,
+    // or a straight line if no turn can reach the target
+    bool routeTo(const BeltConnector &target,
+                 const std::function<bool(const QPainterPath &)> &isClear)
     {
         const QPointF from = m_start.position;
         const QPointF to = target.position;
@@ -63,11 +81,19 @@ public:
                                         ? axes : QList<QPointF>{target.direction};
 
         std::optional<Route> best;
+        bool bestClear = false;
         for (const QPointF &first : starts) {
             for (const QPointF &last : ends) {
                 const std::optional<Route> route = buildRoute(from, first, to, last);
-                if (route && (!best || route->turns < best->turns))
+                if (!route)
+                    continue;
+                const bool clear = isClear(route->path);
+                // A clear path wins over a blocked one, then the fewest turns
+                if (!best || (clear && !bestClear)
+                    || (clear == bestClear && route->turns < best->turns)) {
                     best = route;
+                    bestClear = clear;
+                }
             }
         }
 
@@ -81,7 +107,7 @@ public:
         setPath(best->path);
         m_start.direction = best->first;
         m_end = {to, best->last};
-        return true;
+        return bestClear;
     }
 
     void setState(State state)
@@ -98,14 +124,16 @@ public:
         setFlag(ItemIsSelectable, state == State::Placed);
     }
 
-    // Only the belt itself is clickable, not the area inside its turns
-    QPainterPath shape() const override
+    // Highlights a placed belt that a building has been put on
+    void setOverlapping(bool overlapping)
     {
-        QPainterPathStroker stroker;
-        stroker.setWidth(kWidth);
-        stroker.setCapStyle(Qt::FlatCap);
-        return stroker.createStroke(path());
+        QPen current = pen();
+        current.setColor(overlapping ? QColor(220, 60, 60) : QColor(200, 200, 200));
+        setPen(current);
     }
+
+    // Only the belt itself is clickable, not the area inside its turns
+    QPainterPath shape() const override { return outline(path()); }
 
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
                QWidget *widget) override
