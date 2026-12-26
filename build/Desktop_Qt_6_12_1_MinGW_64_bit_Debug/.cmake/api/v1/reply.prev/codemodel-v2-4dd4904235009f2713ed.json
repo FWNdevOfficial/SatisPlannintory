@@ -1,0 +1,115 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-2f48aec4f1d2c5fc51fd.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "SatisPlannintory",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "SatisPlannintory::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SatisPlannintory-Debug-8424a5b0032b823788a5.json",
+					"name" : "SatisPlannintory",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SatisPlannintory_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SatisPlannintory_autogen-Debug-cdf47ea604c58c495891.json",
+					"name" : "SatisPlannintory_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SatisPlannintory_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SatisPlannintory_autogen_timestamp_deps-Debug-d797b8ab8bd1ac94a9c7.json",
+					"name" : "SatisPlannintory_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SatisPlannintory_lrelease::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SatisPlannintory_lrelease-Debug-fd35f9aad7d21293632f.json",
+					"name" : "SatisPlannintory_lrelease",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "SatisPlannintory_lupdate::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-SatisPlannintory_lupdate-Debug-bae80c224dc9d917bdd3.json",
+					"name" : "SatisPlannintory_lupdate",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "release_translations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-release_translations-Debug-677ed42edb14eb7b09c4.json",
+					"name" : "release_translations",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "update_translations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-update_translations-Debug-a517485eed497b72c6f1.json",
+					"name" : "update_translations",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/dev/tools/homemade/SatisPlannintory/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+		"source" : "C:/dev/tools/homemade/SatisPlannintory"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

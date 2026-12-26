@@ -1,0 +1,88 @@
+cmake_minimum_required(VERSION 3.19)
+project(SatisPlannintory LANGUAGES CXX)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets LinguistTools)
+
+qt_standard_project_setup()
+
+qt_add_executable(SatisPlannintory
+    WIN32 MACOSX_BUNDLE
+    src/main.cpp
+
+    src/ui/mainwindow.cpp
+    src/ui/mainwindow.h
+    src/ui/mainwindow.ui
+    src/ui/catalogtree.h
+
+    src/view/planview.cpp
+    src/view/planview.h
+
+    src/items/buildingitem.h
+    src/items/buildings/buildingtype.h
+    src/items/buildings/buildingcatalog.h
+    src/items/buildings/buildingcatalog.cpp
+    src/ui/catalogtree.h
+    src/ui/catalogtree.h
+    src/items/beltitem.h
+)
+
+# Allows #include "planview.h" without relative paths
+target_include_directories(SatisPlannintory
+    PRIVATE
+        src/ui
+        src/view
+        src/items
+        src/items/buildings
+)
+
+qt_add_translations(
+    TARGETS SatisPlannintory
+    TS_FILES translations/SatisPlannintory_en_US.ts
+)
+
+target_link_libraries(SatisPlannintory
+    PRIVATE
+        Qt::Core
+        Qt::Widgets
+)
+
+install(TARGETS SatisPlannintory
+    BUNDLE DESTINATION .
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+
+qt_generate_deploy_app_script(
+    TARGET SatisPlannintory
+    OUTPUT_SCRIPT deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR
+)
+install(SCRIPT ${deploy_script})
+
+qt_add_resources(SatisPlannintory "building_data"
+    PREFIX "/buildings"
+    BASE src/items/buildings/data
+    FILES
+        src/items/buildings/data/smelter.json
+        src/items/buildings/data/constructor.json
+        src/items/buildings/data/assembler.json
+)
+# Toolbar icons, available at runtime under ":/icons/"
+qt_add_resources(SatisPlannintory "ui_icons"
+    PREFIX "/icons"
+    BASE src/ui/texture
+    FILES
+        src/ui/texture/tools/catalog_icon.png
+        src/ui/texture/tools/verify_icon.png
+        src/ui/texture/tools/draw_belt_icon.png
+)
+
+# Building textures, available at runtime under ":/textures/buildings/"
+qt_add_resources(SatisPlannintory "building_textures"
+    PREFIX "/textures/buildings"
+    BASE src/items/buildings/texture
+    FILES
+        src/items/buildings/texture/smelter.png
+        src/items/buildings/texture/constructor.png
+        src/items/buildings/texture/assembler.png
+)

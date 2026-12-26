@@ -1,0 +1,25 @@
+{
+  "id": "constructor",
+  "name": "Constructor",
+  "category": "production",
+  "width": 8,
+  "length": 10,
+  "height": 8,
+  "color": "#E6963C",
+  "nominal_power": 4,
+  "ports": [
+    {
+      "type": "input",
+      "item_type": "item",
+      "cor_x": 0,
+      "cor_y": 5
+    },
+    {
+      "type": "output",
+      "item_type": "item",
+      "cor_x": 0,
+      "cor_y": -5
+    }
+  ],
+  "cost": []
+}

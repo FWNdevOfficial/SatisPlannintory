@@ -1,0 +1,10 @@
+# Hashes of file build rules.
+27363986ed3265331d46783be484da96 .qt/rcc/qrc_SatisPlannintory_translations.cpp
+2f41a4aefff1d4d15762ae91f58d57ac .qt/rcc/qrc_building_data.cpp
+608eda35aab3dcc0bbd66f0d82944fa3 .qt/rcc/qrc_building_textures.cpp
+c0bfa8d2ab9f4d565660f146cec966d3 .qt/rcc/qrc_ui_icons.cpp
+7e7c8dfddf5496fffbd5c0097e14114f CMakeFiles/SatisPlannintory_autogen
+7e7c8dfddf5496fffbd5c0097e14114f CMakeFiles/SatisPlannintory_lrelease
+fb1667ce7486740bfe96326509f50ffd CMakeFiles/SatisPlannintory_lupdate
+a4ae4ba3c15c50a33e22c0214eb3be0e SatisPlannintory_autogen/timestamp
+c112cf2306bad336cb1bd0414e9aa7cf SatisPlannintory_en_US.qm

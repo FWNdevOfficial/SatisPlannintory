@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="tools/catalog_icon.png">C:/dev/tools/homemade/SatisPlannintory/src/ui/texture/tools/catalog_icon.png</file>
+    <file alias="tools/verify_icon.png">C:/dev/tools/homemade/SatisPlannintory/src/ui/texture/tools/verify_icon.png</file>
+    <file alias="tools/draw_belt_icon.png">C:/dev/tools/homemade/SatisPlannintory/src/ui/texture/tools/draw_belt_icon.png</file>
+  </qresource>
+</RCC>
+

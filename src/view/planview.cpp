@@ -1,0 +1,479 @@
+#include "planview.h"
+#include "buildingitem.h"
+#include "beltitem.h"
+#include "buildingcatalog.h"
+#include "catalogtree.h"
+#include <QAction>
+#include <QContextMenuEvent>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QGraphicsEllipseItem>
+#include <QKeyEvent>
+#include <QMenu>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QScrollBar>
+#include <QWheelEvent>
+#include <cmath>
+
+PlanView::PlanView(QWidget *parent)
+    : QGraphicsView(parent)
+{
+    auto *plan = new QGraphicsScene(this);
+    plan->setSceneRect(-2000, -2000, 4000, 4000);
+    setScene(plan);
+
+    setRenderHint(QPainter::Antialiasing);
+    setTransformationAnchor(AnchorUnderMouse);
+    setDragMode(RubberBandDrag);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scale(8, 8); // 8 pixels per meter at startup
+    setMouseTracking(true); // report the position even with no button pressed
+
+    // Created after the scene, so they outlive it during destruction
+    createSelectionActions();
+}
+
+void PlanView::createSelectionActions()
+{
+    m_rotateMenu = new QMenu(tr("Rotate"), this);
+    const auto addTurn = [this](const QString &text, int degrees) {
+        connect(m_rotateMenu->addAction(text), &QAction::triggered, this,
+                [this, degrees] { rotateSelectedBuildings(degrees); });
+    };
+    addTurn(tr("Turn 90°"), 90);
+    addTurn(tr("Turn 180°"), 180);
+    addTurn(tr("Turn -90°/270°"), 270);
+
+    m_removeAction = new QAction(tr("Remove"), this);
+    connect(m_removeAction, &QAction::triggered, this, &PlanView::removeSelectedBuildings);
+
+    const auto refresh = [this] {
+        const bool hasSelection = !scene()->selectedItems().isEmpty();
+        m_rotateMenu->menuAction()->setEnabled(hasSelection);
+        m_removeAction->setEnabled(hasSelection);
+    };
+    connect(scene(), &QGraphicsScene::selectionChanged, this, refresh);
+    refresh();
+}
+
+void PlanView::addBuilding(const BuildingType &type, const QPointF &position)
+{
+    auto *item = new BuildingItem(type);
+    item->setPos(position);
+    scene()->addItem(item);
+    updateOverlaps();
+}
+
+void PlanView::drawBackground(QPainter *painter, const QRectF &rect)
+{
+    painter->fillRect(rect, QColor(45, 45, 48));
+
+    QPen pen(QColor(90, 90, 95));
+    pen.setCosmetic(true);
+    painter->setPen(pen);
+
+    const qreal left = std::floor(rect.left() / kFoundation) * kFoundation;
+    const qreal top = std::floor(rect.top() / kFoundation) * kFoundation;
+
+    // Integer counters avoid accumulating floating point errors
+    const int columns = static_cast<int>((rect.right() - left) / kFoundation);
+    const int rows = static_cast<int>((rect.bottom() - top) / kFoundation);
+
+    for (int i = 0; i <= columns; ++i) {
+        const qreal x = left + i * kFoundation;
+        painter->drawLine(QLineF(x, rect.top(), x, rect.bottom()));
+    }
+    for (int i = 0; i <= rows; ++i) {
+        const qreal y = top + i * kFoundation;
+        painter->drawLine(QLineF(rect.left(), y, rect.right(), y));
+    }
+}
+void PlanView::wheelEvent(QWheelEvent *event)
+{
+    const qreal factor = event->angleDelta().y() > 0 ? 1.15 : 1 / 1.15;
+    const qreal next = transform().m11() * factor;
+    if (next > 1 && next < 60)
+        scale(factor, factor);
+}
+
+void PlanView::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::MiddleButton) {
+        m_panning = true;
+        m_lastPos = event->pos();
+        setCursor(Qt::ClosedHandCursor);
+        return;
+    }
+    // The right button only opens the context menu, it must not change the selection
+    if (event->button() == Qt::RightButton)
+        return;
+    // The belt tool takes the left click: no selection, no building move
+    if (m_drawingBelt) {
+        if (event->button() == Qt::LeftButton)
+            placeBeltPoint(mapToScene(event->pos()));
+        return;
+    }
+    QGraphicsView::mousePressEvent(event);
+}
+
+void PlanView::mouseMoveEvent(QMouseEvent *event)
+{
+    emit cursorMoved(mapToScene(event->pos()));
+
+    if (m_panning) {
+        const QPoint delta = event->pos() - m_lastPos;
+        m_lastPos = event->pos();
+        horizontalScrollBar()->setValue(horizontalScrollBar()->value() - delta.x());
+        verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
+        return;
+    }
+    if (m_drawingBelt) {
+        updateBeltPreview(mapToScene(event->pos()));
+        return;
+    }
+    QGraphicsView::mouseMoveEvent(event);
+    if (event->buttons() & Qt::LeftButton)
+        updateOverlaps();
+}
+
+void PlanView::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::MiddleButton) {
+        m_panning = false;
+        unsetCursor();
+        return;
+    }
+    if (event->button() == Qt::RightButton || m_drawingBelt)
+        return;
+    QGraphicsView::mouseReleaseEvent(event);
+}
+void PlanView::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+        return;
+    }
+    QGraphicsView::dragEnterEvent(event);
+}
+
+void PlanView::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
+        emit cursorMoved(mapToScene(event->position().toPoint()));
+        event->setDropAction(Qt::CopyAction);
+        event->accept();
+        return;
+    }
+    QGraphicsView::dragMoveEvent(event);
+}
+
+void PlanView::dropEvent(QDropEvent *event)
+{
+    if (!event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
+        QGraphicsView::dropEvent(event);
+        return;
+    }
+    const QString typeId = QString::fromUtf8(event->mimeData()->data(CatalogTree::kMimeType));
+    emit buildingDropped(typeId, mapToScene(event->position().toPoint()));
+    event->setDropAction(Qt::CopyAction);
+    event->accept();
+}
+
+void PlanView::dragLeaveEvent(QDragLeaveEvent *event)
+{
+    emit cursorLeft();
+    event->accept();
+}
+
+void PlanView::leaveEvent(QEvent *event)
+{
+    emit cursorLeft();
+    if (m_snapMarker)
+        m_snapMarker->hide();
+    QGraphicsView::leaveEvent(event);
+}
+
+void PlanView::contextMenuEvent(QContextMenuEvent *event)
+{
+    if (m_drawingBelt) {
+        cancelBelt();
+        return;
+    }
+
+    // The item under the cursor may be the label, so walk up to the building
+    QGraphicsItem *item = itemAt(event->pos());
+    while (item && !dynamic_cast<BuildingItem *>(item))
+        item = item->parentItem();
+    if (!item)
+        return;
+
+    // Right click outside the current selection selects only this building
+    if (!item->isSelected()) {
+        scene()->clearSelection();
+        item->setSelected(true);
+    }
+
+    QMenu menu(this);
+    menu.addAction(tr("Properties"))->setEnabled(false); // not implemented yet
+    menu.addAction(tr("Copy"))->setEnabled(false);       // not implemented yet
+    menu.addMenu(m_rotateMenu);
+    menu.addSeparator();
+    menu.addAction(m_removeAction);
+    menu.exec(event->globalPos());
+}
+
+void PlanView::rotateSelectedBuildings(int degrees)
+{
+    const QList<QGraphicsItem *> selected = scene()->selectedItems();
+    for (QGraphicsItem *item : selected) {
+        if (auto *building = dynamic_cast<BuildingItem *>(item))
+            building->turn(degrees);
+    }
+    updateOverlaps();
+}
+
+void PlanView::removeSelectedBuildings()
+{
+    const QList<QGraphicsItem *> selected = scene()->selectedItems();
+    for (QGraphicsItem *item : selected) {
+        if (dynamic_cast<BuildingItem *>(item) || dynamic_cast<BeltItem *>(item))
+            delete item; // also removes it from the scene, with its label
+    }
+    updateOverlaps();
+}
+
+void PlanView::setDrawBeltMode(bool active)
+{
+    m_drawingBelt = active;
+    if (active) {
+        scene()->clearSelection();
+        viewport()->setCursor(Qt::CrossCursor);
+        setFocus(); // so that Escape reaches the plan
+        return;
+    }
+    delete m_previewBelt;
+    m_previewBelt = nullptr;
+    if (m_snapMarker)
+        m_snapMarker->hide();
+    viewport()->unsetCursor();
+}
+
+void PlanView::placeBeltPoint(const QPointF &cursor)
+{
+    const QPointF position = snapBeltPoint(cursor);
+    const bool isStart = !m_previewBelt;
+    if (isBlocked(position, isStart))
+        return;
+
+    // First click: start a preview that follows the cursor
+    if (isStart) {
+        m_previewBelt = new BeltItem(QLineF(position, position));
+        scene()->addItem(m_previewBelt);
+        return;
+    }
+
+    // Second click: a belt needs a length
+    const QPointF start = m_previewBelt->start();
+    if (BeltItem::samePoint(position, start))
+        return;
+
+    m_previewBelt->setLine(QLineF(start, position));
+    m_previewBelt->setState(BeltItem::State::Placed);
+    m_previewBelt = nullptr;
+}
+
+void PlanView::updateBeltPreview(const QPointF &cursor)
+{
+    bool onConnector = false;
+    const QPointF position = snapBeltPoint(cursor, &onConnector);
+
+    if (!m_snapMarker) {
+        QPen pen(QColor(255, 210, 60), 2);
+        pen.setCosmetic(true);
+        m_snapMarker = scene()->addEllipse(QRectF(-1.2, -1.2, 2.4, 2.4), pen);
+        m_snapMarker->setZValue(10); // above belts and buildings
+    }
+    m_snapMarker->setPos(position);
+    m_snapMarker->setVisible(onConnector);
+
+    if (!m_previewBelt)
+        return;
+    m_previewBelt->setLine(QLineF(m_previewBelt->start(), position));
+    m_previewBelt->setState(isBlocked(position, false) ? BeltItem::State::Blocked
+                                                       : BeltItem::State::Preview);
+}
+
+QPointF PlanView::snapBeltPoint(const QPointF &cursor, bool *onConnector) const
+{
+    QPointF result = snapToGrid(cursor);
+    qreal best = kBeltSnapRadius;
+    bool found = false;
+
+    const QList<QPointF> connectors = freeConnectors(!m_previewBelt);
+    for (const QPointF &connector : connectors) {
+        const qreal distance = QLineF(cursor, connector).length();
+        if (distance <= best) {
+            best = distance;
+            result = connector;
+            found = true;
+        }
+    }
+    if (onConnector)
+        *onConnector = found;
+    return result;
+}
+
+QList<QPointF> PlanView::freeConnectors(bool forStart) const
+{
+    QList<QPointF> candidates;
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
+            // A new belt starts where another ends, and the other way round
+            if (belt != m_previewBelt)
+                candidates.append(forStart ? belt->end() : belt->start());
+        } else if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
+            // Belts leave from outputs and arrive on inputs, fluids need pipes
+            for (const BuildingPort &port : building->ports()) {
+                if (!port.isFluid && port.isInput != forStart)
+                    candidates.append(building->portPosition(port));
+            }
+        }
+    }
+    candidates.removeIf([this, forStart](const QPointF &point) {
+        return isBlocked(point, forStart);
+    });
+    return candidates;
+}
+
+bool PlanView::isBlocked(const QPointF &position, bool forStart) const
+{
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
+            // Only one belt may leave from, or arrive at, a given point
+            const QPointF used = forStart ? belt->start() : belt->end();
+            if (belt != m_previewBelt && BeltItem::samePoint(used, position))
+                return true;
+        } else if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
+            for (const BuildingPort &port : building->ports()) {
+                const bool wrong = port.isFluid || port.isInput == forStart;
+                if (wrong && BeltItem::samePoint(building->portPosition(port), position))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+void PlanView::cancelBelt()
+{
+    if (m_previewBelt) {
+        delete m_previewBelt;
+        m_previewBelt = nullptr;
+        return;
+    }
+    emit drawBeltCancelled();
+}
+
+QPointF PlanView::snapToGrid(const QPointF &position)
+{
+    return QPointF(std::round(position.x() / BuildingItem::kSnap) * BuildingItem::kSnap,
+                   std::round(position.y() / BuildingItem::kSnap) * BuildingItem::kSnap);
+}
+
+void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    // A quick second click must still place a belt point
+    if (m_drawingBelt) {
+        mousePressEvent(event);
+        return;
+    }
+    QGraphicsView::mouseDoubleClickEvent(event);
+}
+
+void PlanView::keyPressEvent(QKeyEvent *event)
+{
+    if (m_drawingBelt && event->key() == Qt::Key_Escape) {
+        cancelBelt();
+        return;
+    }
+    QGraphicsView::keyPressEvent(event);
+}
+
+QList<PlanIssue> PlanView::verify() const
+{
+    QList<const BuildingItem *> buildings;
+    const QList<QGraphicsItem *> all = scene()->items(Qt::AscendingOrder);
+    for (QGraphicsItem *item : all) {
+        if (const auto *building = dynamic_cast<BuildingItem *>(item))
+            buildings.append(building);
+    }
+
+    const auto describe = [](const BuildingItem *building) {
+        return QStringLiteral("%1 (%2, %3)")
+        .arg(building->name())
+            .arg(building->footprint().x())
+            .arg(building->footprint().y());
+    };
+
+    QList<PlanIssue> issues;
+    // Starting j after i reports each pair only once
+    for (int i = 0; i < buildings.size(); ++i) {
+        for (int j = i + 1; j < buildings.size(); ++j) {
+            const QRectF first = buildings[i]->footprint();
+            const QRectF second = buildings[j]->footprint();
+            if (!first.intersects(second))
+                continue;
+
+            issues.append({tr("Building overlapping: %1 / %2")
+                               .arg(describe(buildings[i]), describe(buildings[j])),
+                           {first, second}});
+        }
+    }
+    return issues;
+}
+
+void PlanView::showIssue(const PlanIssue &issue)
+{
+    scene()->clearSelection();
+
+    QRectF bounds;
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        auto *building = dynamic_cast<BuildingItem *>(item);
+        if (building && issue.areas.contains(building->footprint())) {
+            building->setSelected(true);
+            bounds = bounds.united(building->footprint());
+        }
+    }
+    // Nothing to show if the buildings were moved or removed since the check
+    if (!bounds.isNull())
+        centerOn(bounds.center());
+}
+
+void PlanView::updateOverlaps()
+{
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        auto *building = dynamic_cast<BuildingItem *>(item);
+        if (!building)
+            continue;
+
+        const QRectF area = building->footprint();
+        bool overlapping = false;
+        const QList<QGraphicsItem *> nearby = scene()->items(area);
+        for (QGraphicsItem *other : nearby) {
+            auto *neighbor = dynamic_cast<BuildingItem *>(other);
+            // QRectF::intersects is false when edges only touch
+            if (neighbor && neighbor != building && area.intersects(neighbor->footprint())) {
+                overlapping = true;
+                break;
+            }
+        }
+        building->setOverlapping(overlapping);
+    }
+}

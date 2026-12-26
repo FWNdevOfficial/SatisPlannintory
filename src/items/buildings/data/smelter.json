@@ -1,0 +1,25 @@
+{
+  "id": "smelter",
+  "name": "Smelter",
+  "category": "production",
+  "width": 6,
+  "length": 9,
+  "height": 10,
+  "color": "#D9534F",
+  "nominal_power": 4,
+  "ports": [
+    {
+      "type": "input",
+      "item_type": "item",
+      "cor_x": 0,
+      "cor_y": 4.5
+    },
+    {
+      "type": "output",
+      "item_type": "item",
+      "cor_x": 0,
+      "cor_y": -4.5
+    }
+  ],
+  "cost": []
+}

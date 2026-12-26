@@ -1,0 +1,31 @@
+{
+  "id": "assembler",
+  "name": "Assembler",
+  "category": "production",
+  "width": 10,
+  "length": 15,
+  "height": 11,
+  "color": "#4A90D9",
+  "nominal_power": 15,
+  "ports": [
+    {
+      "type": "input",
+      "item_type": "item",
+      "cor_x": -3,
+      "cor_y": 7.5
+    },
+    {
+      "type": "input",
+      "item_type": "item",
+      "cor_x": 3,
+      "cor_y": 7.5
+    },
+    {
+      "type": "output",
+      "item_type": "item",
+      "cor_x": 0,
+      "cor_y": -7.5
+    }
+  ],
+  "cost": []
+}
