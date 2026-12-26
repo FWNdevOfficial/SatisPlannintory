@@ -24,6 +24,7 @@ qt_add_executable(SatisPlannintory
     src/ui/catalogtree.h
     src/ui/catalogtree.h
     src/items/beltitem.h
+    src/items/buildings/data/logistics/splitter.json
 )
 
 # Allows #include "planview.h" without relative paths
