@@ -1,6 +1,8 @@
 #ifndef PLANVIEW_H
 #define PLANVIEW_H
 
+#include "beltitem.h"
+
 #include <QGraphicsView>
 #include <QList>
 #include <QRectF>
@@ -8,7 +10,6 @@
 
 class QAction;
 class QGraphicsEllipseItem;
-class BeltItem;
 class QMenu;
 struct BuildingType; // forward declaration, must stay outside the class
 
@@ -74,9 +75,9 @@ private:
     // Moves the preview and the snap marker to match the cursor
     void updateBeltPreview(const QPointF &cursor);
     // Nearest free connector within reach, otherwise the grid
-    QPointF snapBeltPoint(const QPointF &cursor, bool *onConnector = nullptr) const;
+    BeltConnector snapBeltPoint(const QPointF &cursor, bool *onConnector = nullptr) const;
     // Free belt ends and building ports accepting a start or an end point
-    QList<QPointF> freeConnectors(bool forStart) const;
+    QList<BeltConnector> freeConnectors(bool forStart) const;
     // True if a belt cannot start (or end) at this point
     bool isBlocked(const QPointF &position, bool forStart) const;
     // Drops the unfinished belt first, leaves the tool if there is none

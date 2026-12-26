@@ -43,6 +43,19 @@ public:
         return mapToScene(rect().center() + port.offset);
     }
 
+    // Direction items travel through a port: out of an output, into an input
+    QPointF portDirection(const BuildingPort &port) const
+    {
+        // The edge holding the port gives the outward normal
+        const bool onSide = qAbs(qAbs(port.offset.x()) - rect().width() / 2) < 0.01;
+        const QPointF normal = onSide ? QPointF(port.offset.x() < 0 ? -1 : 1, 0)
+                                      : QPointF(0, port.offset.y() < 0 ? -1 : 1);
+        const QPointF local = rect().center() + port.offset;
+        const QPointF turned = mapToScene(local + normal) - mapToScene(local);
+        const QPointF outward(qRound(turned.x()), qRound(turned.y()));
+        return port.isInput ? -outward : outward;
+    }
+
     // Resource path of the texture matching a building id
     static QString texturePath(const QString &typeId)
     {

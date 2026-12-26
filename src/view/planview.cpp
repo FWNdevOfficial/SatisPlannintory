@@ -1,6 +1,5 @@
 #include "planview.h"
 #include "buildingitem.h"
-#include "beltitem.h"
 #include "buildingcatalog.h"
 #include "catalogtree.h"
 #include <QAction>
@@ -263,24 +262,23 @@ void PlanView::setDrawBeltMode(bool active)
 
 void PlanView::placeBeltPoint(const QPointF &cursor)
 {
-    const QPointF position = snapBeltPoint(cursor);
+    const BeltConnector target = snapBeltPoint(cursor);
     const bool isStart = !m_previewBelt;
-    if (isBlocked(position, isStart))
+    if (isBlocked(target.position, isStart))
         return;
 
     // First click: start a preview that follows the cursor
     if (isStart) {
-        m_previewBelt = new BeltItem(QLineF(position, position));
+        m_previewBelt = new BeltItem(target);
         scene()->addItem(m_previewBelt);
         return;
     }
 
-    // Second click: a belt needs a length
-    const QPointF start = m_previewBelt->start();
-    if (BeltItem::samePoint(position, start))
+    // Second click: a belt needs a length and a legal path
+    if (BeltItem::samePoint(target.position, m_previewBelt->start().position)
+        || !m_previewBelt->routeTo(target))
         return;
 
-    m_previewBelt->setLine(QLineF(start, position));
     m_previewBelt->setState(BeltItem::State::Placed);
     m_previewBelt = nullptr;
 }
@@ -288,7 +286,7 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
 void PlanView::updateBeltPreview(const QPointF &cursor)
 {
     bool onConnector = false;
-    const QPointF position = snapBeltPoint(cursor, &onConnector);
+    const BeltConnector target = snapBeltPoint(cursor, &onConnector);
 
     if (!m_snapMarker) {
         QPen pen(QColor(255, 210, 60), 2);
@@ -296,25 +294,25 @@ void PlanView::updateBeltPreview(const QPointF &cursor)
         m_snapMarker = scene()->addEllipse(QRectF(-1.2, -1.2, 2.4, 2.4), pen);
         m_snapMarker->setZValue(10); // above belts and buildings
     }
-    m_snapMarker->setPos(position);
+    m_snapMarker->setPos(target.position);
     m_snapMarker->setVisible(onConnector);
 
     if (!m_previewBelt)
         return;
-    m_previewBelt->setLine(QLineF(m_previewBelt->start(), position));
-    m_previewBelt->setState(isBlocked(position, false) ? BeltItem::State::Blocked
-                                                       : BeltItem::State::Preview);
+    const bool legal = m_previewBelt->routeTo(target)
+                       && !isBlocked(target.position, false);
+    m_previewBelt->setState(legal ? BeltItem::State::Preview : BeltItem::State::Blocked);
 }
 
-QPointF PlanView::snapBeltPoint(const QPointF &cursor, bool *onConnector) const
+BeltConnector PlanView::snapBeltPoint(const QPointF &cursor, bool *onConnector) const
 {
-    QPointF result = snapToGrid(cursor);
+    BeltConnector result{snapToGrid(cursor), QPointF()};
     qreal best = kBeltSnapRadius;
     bool found = false;
 
-    const QList<QPointF> connectors = freeConnectors(!m_previewBelt);
-    for (const QPointF &connector : connectors) {
-        const qreal distance = QLineF(cursor, connector).length();
+    const QList<BeltConnector> connectors = freeConnectors(!m_previewBelt);
+    for (const BeltConnector &connector : connectors) {
+        const qreal distance = QLineF(cursor, connector.position).length();
         if (distance <= best) {
             best = distance;
             result = connector;
@@ -326,9 +324,9 @@ QPointF PlanView::snapBeltPoint(const QPointF &cursor, bool *onConnector) const
     return result;
 }
 
-QList<QPointF> PlanView::freeConnectors(bool forStart) const
+QList<BeltConnector> PlanView::freeConnectors(bool forStart) const
 {
-    QList<QPointF> candidates;
+    QList<BeltConnector> candidates;
     const QList<QGraphicsItem *> all = scene()->items();
     for (QGraphicsItem *item : all) {
         if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
@@ -339,12 +337,13 @@ QList<QPointF> PlanView::freeConnectors(bool forStart) const
             // Belts leave from outputs and arrive on inputs, fluids need pipes
             for (const BuildingPort &port : building->ports()) {
                 if (!port.isFluid && port.isInput != forStart)
-                    candidates.append(building->portPosition(port));
+                    candidates.append({building->portPosition(port),
+                                       building->portDirection(port)});
             }
         }
     }
-    candidates.removeIf([this, forStart](const QPointF &point) {
-        return isBlocked(point, forStart);
+    candidates.removeIf([this, forStart](const BeltConnector &connector) {
+        return isBlocked(connector.position, forStart);
     });
     return candidates;
 }
@@ -355,7 +354,7 @@ bool PlanView::isBlocked(const QPointF &position, bool forStart) const
     for (QGraphicsItem *item : all) {
         if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
             // Only one belt may leave from, or arrive at, a given point
-            const QPointF used = forStart ? belt->start() : belt->end();
+            const QPointF used = forStart ? belt->start().position : belt->end().position;
             if (belt != m_previewBelt && BeltItem::samePoint(used, position))
                 return true;
         } else if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
