@@ -74,7 +74,10 @@ void MainWindow::createInterface()
     for (const BuildingType &type : types) {
         QTreeWidgetItem *&category = categories[type.category];
         if (!category) {
-            category = new QTreeWidgetItem(tree, {type.category});
+            const QString categoryName = type.category == QStringLiteral("logistics")
+                                             ? tr("Logistics")
+                                             : type.category;
+            category = new QTreeWidgetItem(tree, {categoryName});
             category->setFlags(category->flags() & ~Qt::ItemIsDragEnabled);
         }
 
