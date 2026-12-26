@@ -6,6 +6,7 @@
 #include <QBrush>
 #include <QFont>
 #include <QGraphicsRectItem>
+#include <QGraphicsSceneHoverEvent>
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
@@ -24,12 +25,14 @@ public:
         , m_texture(texturePath(type.id))
     {
         setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+        setAcceptHoverEvents(true);
         applyStateColor();
 
         m_label = new QGraphicsSimpleTextItem(type.name, this);
         m_label->setFont(QFont("Arial", 10));
         m_label->setBrush(Qt::white);
         m_label->setScale(0.08);
+        m_label->setVisible(false);
         updateLabel();
     }
 
@@ -116,6 +119,18 @@ protected:
                            std::round(p.y() / kSnap) * kSnap);
         }
         return QGraphicsRectItem::itemChange(change, value);
+    }
+
+    void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override
+    {
+        m_label->setVisible(true);
+        QGraphicsRectItem::hoverEnterEvent(event);
+    }
+
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override
+    {
+        m_label->setVisible(false);
+        QGraphicsRectItem::hoverLeaveEvent(event);
     }
 
 private:
