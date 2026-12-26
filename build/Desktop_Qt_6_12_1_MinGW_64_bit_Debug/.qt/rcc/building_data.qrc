@@ -1,8 +1,0 @@
-<RCC>
-  <qresource prefix="/buildings">
-    <file alias="smelter.json">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/data/smelter.json</file>
-    <file alias="constructor.json">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/data/constructor.json</file>
-    <file alias="assembler.json">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/data/assembler.json</file>
-  </qresource>
-</RCC>
-

@@ -1,8 +1,0 @@
-<RCC>
-  <qresource prefix="/textures/buildings">
-    <file alias="smelter.png">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/texture/smelter.png</file>
-    <file alias="constructor.png">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/texture/constructor.png</file>
-    <file alias="assembler.png">C:/dev/tools/homemade/SatisPlannintory/src/items/buildings/texture/assembler.png</file>
-  </qresource>
-</RCC>
-
