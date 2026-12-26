@@ -63,9 +63,9 @@ qt_add_resources(SatisPlannintory "building_data"
     PREFIX "/buildings"
     BASE src/items/buildings/data
     FILES
-        src/items/buildings/data/smelter.json
-        src/items/buildings/data/constructor.json
-        src/items/buildings/data/assembler.json
+        src/items/buildings/data/production/smelter.json
+        src/items/buildings/data/production/constructor.json
+        src/items/buildings/data/production/assembler.json
 )
 # Toolbar icons, available at runtime under ":/icons/"
 qt_add_resources(SatisPlannintory "ui_icons"
