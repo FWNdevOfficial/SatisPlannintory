@@ -26,6 +26,9 @@ qt_add_executable(SatisPlannintory
     src/items/beltitem.h
     src/items/buildings/data/logistics/splitter.json
     src/items/buildings/data/logistics/merger.json
+    src/items/ressources/data/iron_ore.json
+    src/items/recipes/data/recipe_iron_ingot_base.json
+    src/items/ressources/data/iron_ingot.json
 )
 
 # Allows #include "planview.h" without relative paths

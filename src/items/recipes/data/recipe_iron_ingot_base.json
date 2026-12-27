@@ -1,0 +1,19 @@
+{
+    "id":"recipe_iron_ingot_base",
+    "name":"Iron ingot",
+    "machines":"smelter",
+    "cycle_time":2,
+    "inputs":[
+        {
+            "id":"iron_ore",
+            "quantity":1
+        },
+    ],
+    "outputs":[
+            {
+                "id":"iron_ingot",
+                "quantity":1
+            }
+    ],
+
+}

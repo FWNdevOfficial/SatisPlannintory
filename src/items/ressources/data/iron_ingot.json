@@ -1,0 +1,7 @@
+{
+    "id":"iron_ingot",
+    "name":"Iron ingot",
+    "stack_size":100,
+    "item_type":"item"
+
+}
