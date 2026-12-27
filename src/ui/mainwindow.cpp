@@ -65,6 +65,14 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    // Prevent child widgets / the graphics scene from calling MainWindow
+    // while its derived destructor is already running.
+    if (m_view) {
+        disconnect(m_view, nullptr, this, nullptr);
+        if (m_view->scene())
+            disconnect(m_view->scene(), nullptr, this, nullptr);
+    }
+
     delete ui;
 }
 
