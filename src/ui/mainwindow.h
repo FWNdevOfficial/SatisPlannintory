@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include "buildingcatalog.h"
+#include "recipecatalog.h"
 #include "planview.h"
 
 #include <QMainWindow>
@@ -29,6 +30,7 @@ private:
 
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
+    RecipeCatalog m_recipeCatalog;
     PlanView *m_view = nullptr;
 
     // Verification window, created on first use
