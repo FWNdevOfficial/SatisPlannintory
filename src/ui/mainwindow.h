@@ -49,6 +49,11 @@ private:
     QComboBox *m_recipeCombo = nullptr;
     QDoubleSpinBox *m_clockSpin = nullptr;
     QLabel *m_selectionLabel = nullptr;
+    QLabel *m_recipeInputsLabel = nullptr;
+    QLabel *m_recipeOutputsLabel = nullptr;
+    QLabel *m_clockTimeLabel = nullptr;
+    QLabel *m_throughputInputsLabel = nullptr;
+    QLabel *m_throughputOutputsLabel = nullptr;
     bool m_updatingProperties = false;
 
     QDialog *m_verifyDialog = nullptr;
