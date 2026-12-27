@@ -11,24 +11,24 @@
             "type": "input",
             "item_type": "item",
             "cor_x": 0,
+            "cor_y": 2
+        },
+        {
+            "type": "output",
+            "item_type": "item",
+            "cor_x": 0,
+            "cor_y": -2
+        },
+        {
+            "type": "output",
+            "item_type": "item",
+            "cor_x": -2,
             "cor_y": 0
         },
         {
             "type": "output",
             "item_type": "item",
-            "cor_x": 1,
-            "cor_y": 0
-        },
-        {
-            "type": "output",
-            "item_type": "item",
-            "cor_x": 1,
-            "cor_y": 0
-        },
-        {
-            "type": "output",
-            "item_type": "item",
-            "cor_x": 1,
+            "cor_x": 2,
             "cor_y": 0
         }
     ],
