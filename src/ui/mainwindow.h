@@ -42,6 +42,7 @@ private:
     BuildingCatalog m_catalog;
     RecipeCatalog m_recipeCatalog;
     PlanView *m_view = nullptr;
+    BuildingItem *m_propertiesBuilding = nullptr;
     QDockWidget *m_propertiesDock = nullptr;
     QDoubleSpinBox *m_posX = nullptr;
     QDoubleSpinBox *m_posY = nullptr;
