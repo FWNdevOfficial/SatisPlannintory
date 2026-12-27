@@ -1,0 +1,36 @@
+{
+    "id": "merger",
+    "name": "Merger",
+    "category": "logistics",
+    "width": 4,
+    "length": 4,
+    "height": 3,
+    "color": "#7A9B9B",
+    "ports": [
+        {
+            "type": "input",
+            "item_type": "item",
+            "cor_x": 0,
+            "cor_y": 2
+        },
+        {
+            "type": "input",
+            "item_type": "item",
+            "cor_x": -2,
+            "cor_y": 0
+        },
+        {
+            "type": "input",
+            "item_type": "item",
+            "cor_x": 2,
+            "cor_y": 0
+        },
+        {
+            "type": "output",
+            "item_type": "item",
+            "cor_x": 0,
+            "cor_y": -2
+        }
+    ],
+    "cost": []
+}
