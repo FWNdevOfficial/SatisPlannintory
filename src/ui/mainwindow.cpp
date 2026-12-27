@@ -248,6 +248,28 @@ void MainWindow::createPropertiesPanel()
     productionForm->addRow(tr("Recipe"), m_recipeCombo);
     productionForm->addRow(tr("Clock"), m_clockSpin);
     layout->addWidget(productionGroup);
+
+    auto *recipeDetailsGroup = new QGroupBox(tr("Recipe details"), panel);
+    auto *recipeDetailsLayout = new QFormLayout(recipeDetailsGroup);
+    m_recipeInputsLabel = new QLabel(tr("-"), recipeDetailsGroup);
+    m_recipeOutputsLabel = new QLabel(tr("-"), recipeDetailsGroup);
+    m_clockTimeLabel = new QLabel(tr("-"), recipeDetailsGroup);
+    m_recipeInputsLabel->setWordWrap(true);
+    m_recipeOutputsLabel->setWordWrap(true);
+    recipeDetailsLayout->addRow(tr("Inputs"), m_recipeInputsLabel);
+    recipeDetailsLayout->addRow(tr("Outputs"), m_recipeOutputsLabel);
+    recipeDetailsLayout->addRow(tr("Clock time"), m_clockTimeLabel);
+    layout->addWidget(recipeDetailsGroup);
+
+    auto *throughputGroup = new QGroupBox(tr("Throughput"), panel);
+    auto *throughputLayout = new QFormLayout(throughputGroup);
+    m_throughputInputsLabel = new QLabel(tr("-"), throughputGroup);
+    m_throughputOutputsLabel = new QLabel(tr("-"), throughputGroup);
+    m_throughputInputsLabel->setWordWrap(true);
+    m_throughputOutputsLabel->setWordWrap(true);
+    throughputLayout->addRow(tr("Inputs"), m_throughputInputsLabel);
+    throughputLayout->addRow(tr("Outputs"), m_throughputOutputsLabel);
+    layout->addWidget(throughputGroup);
     layout->addStretch();
 
     m_propertiesDock->setWidget(panel);
@@ -273,12 +295,14 @@ void MainWindow::createPropertiesPanel()
                     return;
                 if (BuildingItem *building = m_view->selectedBuilding())
                     building->setRecipeId(m_recipeCombo->itemData(index).toString());
+                refreshProperties();
             });
     connect(m_clockSpin, &QDoubleSpinBox::valueChanged, this, [this](double value) {
         if (m_updatingProperties)
             return;
         if (BuildingItem *building = m_view->selectedBuilding())
             building->setClock(value);
+        refreshProperties();
     });
 }
 
@@ -311,6 +335,11 @@ void MainWindow::refreshProperties()
         m_posY->setValue(0);
         m_recipeCombo->clear();
         m_clockSpin->setValue(100.0);
+        m_recipeInputsLabel->setText("-");
+        m_recipeOutputsLabel->setText("-");
+        m_clockTimeLabel->setText("-");
+        m_throughputInputsLabel->setText("-");
+        m_throughputOutputsLabel->setText("-");
         m_updatingProperties = false;
         return;
     }
@@ -334,11 +363,53 @@ void MainWindow::refreshProperties()
         m_recipeCombo->addItem(tr("No compatible recipe"));
 
     m_clockSpin->setValue(building->clock());
-    m_updatingProperties = false;
 
     // Initialize a machine's recipe to the first compatible recipe if none was chosen.
     if (building->recipeId().isEmpty() && !recipes.isEmpty())
         building->setRecipeId(recipes.first().id);
+
+    const RecipeType *recipe = m_recipeCatalog.find(building->recipeId());
+    if (!recipe || recipe->cycleTime <= 0) {
+        m_recipeInputsLabel->setText("-");
+        m_recipeOutputsLabel->setText("-");
+        m_clockTimeLabel->setText("-");
+        m_throughputInputsLabel->setText("-");
+        m_throughputOutputsLabel->setText("-");
+        m_updatingProperties = false;
+        return;
+    }
+
+    const auto formatIngredients = [](const QList<RecipeIngredient> &ingredients) {
+        QStringList lines;
+        for (const RecipeIngredient &ingredient : ingredients) {
+            QString itemName = ingredient.id;
+            itemName.replace('_', ' ');
+            lines.append(QStringLiteral("%1 × %2")
+                             .arg(itemName, QString::number(ingredient.quantity, 'g', 6)));
+        }
+        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\\n"));
+    };
+    const auto formatThroughput = [recipe, building](const QList<RecipeIngredient> &ingredients) {
+        QStringList lines;
+        const qreal cyclesPerMinute = 60.0 / recipe->cycleTime
+                                      * (building->clock() / 100.0);
+        for (const RecipeIngredient &ingredient : ingredients) {
+            const qreal rate = ingredient.quantity * cyclesPerMinute;
+            QString itemName = ingredient.id;
+            itemName.replace('_', ' ');
+            lines.append(QStringLiteral("%1: %2 item/min")
+                             .arg(itemName, QString::number(rate, 'f', 2)));
+        }
+        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\\n"));
+    };
+
+    m_recipeInputsLabel->setText(formatIngredients(recipe->inputs));
+    m_recipeOutputsLabel->setText(formatIngredients(recipe->outputs));
+    m_clockTimeLabel->setText(QStringLiteral("%1 s")
+                                  .arg(QString::number(recipe->cycleTime, 'g', 6)));
+    m_throughputInputsLabel->setText(formatThroughput(recipe->inputs));
+    m_throughputOutputsLabel->setText(formatThroughput(recipe->outputs));
+    m_updatingProperties = false;
 }
 
 void MainWindow::runVerification()
