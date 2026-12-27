@@ -40,6 +40,12 @@ public:
     QString name() const { return m_name; }
     const QList<BuildingPort> &ports() const { return m_ports; }
 
+    QString recipeId() const { return m_recipeId; }
+    void setRecipeId(const QString &id) { m_recipeId = id; }
+
+    qreal clock() const { return m_clock; }
+    void setClock(qreal percent) { m_clock = qBound<qreal>(0.1, percent, 250.0); }
+
     // Position of a port on the plan, follows moves and rotations
     QPointF portPosition(const BuildingPort &port) const
     {
@@ -49,7 +55,6 @@ public:
     // Direction items travel through a port: out of an output, into an input
     QPointF portDirection(const BuildingPort &port) const
     {
-        // The edge holding the port gives the outward normal
         const bool onSide = qAbs(qAbs(port.offset.x()) - rect().width() / 2) < 0.01;
         const QPointF normal = onSide ? QPointF(port.offset.x() < 0 ? -1 : 1, 0)
                                       : QPointF(0, port.offset.y() < 0 ? -1 : 1);
@@ -59,7 +64,6 @@ public:
         return port.isInput ? -outward : outward;
     }
 
-    // Resource path of the texture matching a building id
     static QString texturePath(const QString &typeId)
     {
         return QStringLiteral(":/textures/buildings/%1.png").arg(typeId);
@@ -72,14 +76,11 @@ public:
             painter->setRenderHint(QPainter::SmoothPixmapTransform);
             painter->drawPixmap(rect(), m_texture, QRectF(m_texture.rect()));
         }
-        // Draws the tint, the outline and the selection frame above the texture
         QGraphicsRectItem::paint(painter, option, widget);
     }
 
-    // Area occupied on the plan, without the outline margin
     QRectF footprint() const { return mapRectToScene(rect()); }
 
-    // Turns the building clockwise around its center, degrees is a multiple of 90
     void turn(int degrees)
     {
         const QRectF before = footprint();
@@ -87,9 +88,6 @@ public:
         setRotation(angle);
         const QRectF after = footprint();
 
-        // Keeping the exact center can leave the building half a step off the grid.
-        // Rounding down when lying sideways and up otherwise makes turning back
-        // restore the original place, without any drift.
         const bool sideways = angle % 180 != 0;
         const auto snap = [sideways](qreal value) {
             const qreal steps = value / kSnap;
@@ -134,7 +132,6 @@ protected:
     }
 
 private:
-    // Keeps the name horizontal, in the top left corner of the footprint
     void updateLabel()
     {
         m_label->setRotation(-rotation());
@@ -144,7 +141,6 @@ private:
     void applyStateColor()
     {
         QColor color = m_overlapping ? QColor(220, 60, 60) : QColor(60, 140, 230);
-
         QPen outline(color);
         outline.setWidth(2);
         outline.setCosmetic(true);
@@ -152,13 +148,15 @@ private:
 
         color.setAlpha(120);
         if (m_texture.isNull())
-            setBrush(color); // fallback when there is no texture
+            setBrush(color);
         else
             setBrush(m_overlapping ? QBrush(color) : QBrush(Qt::NoBrush));
     }
 
-    QString m_typeId; // used later to save the plan
+    QString m_typeId;
     QString m_name;
+    QString m_recipeId;
+    qreal m_clock = 100.0;
     QList<BuildingPort> m_ports;
     QPixmap m_texture;
     QGraphicsSimpleTextItem *m_label = nullptr;
