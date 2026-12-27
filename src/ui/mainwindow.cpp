@@ -4,14 +4,22 @@
 #include "buildingitem.h"
 #include "catalogtree.h"
 
+#include <QAction>
+#include <QCloseEvent>
+#include <QComboBox>
 #include <QDialog>
 #include <QDockWidget>
+#include <QDoubleSpinBox>
 #include <QFile>
+#include <QFormLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMap>
 #include <QMenuBar>
+#include <QSettings>
+#include <QSignalBlocker>
 #include <QStatusBar>
 #include <QToolBar>
 #include <QTreeWidget>
@@ -34,7 +42,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     createInterface();
 
-    // Place a dropped building centered on the cursor
     connect(view, &PlanView::buildingDropped, this,
             [this, view](const QString &typeId, const QPointF &position) {
                 if (const BuildingType *type = m_catalog.find(typeId)) {
@@ -42,6 +49,17 @@ MainWindow::MainWindow(QWidget *parent)
                     view->addBuilding(*type, position - halfSize);
                 }
             });
+    connect(view->scene(), &QGraphicsScene::selectionChanged,
+            this, &MainWindow::refreshProperties);
+    connect(view, &PlanView::buildingPropertiesChanged,
+            this, &MainWindow::refreshProperties);
+    connect(view, &PlanView::showBuildingPropertiesRequested, this, [this] {
+        refreshProperties();
+        m_propertiesDock->show();
+        m_propertiesDock->raise();
+        if (m_propertiesDock->isFloating())
+            m_propertiesDock->activateWindow();
+    });
 }
 
 MainWindow::~MainWindow()
@@ -49,9 +67,16 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    QSettings settings("FWNdevOfficial", "SatisPlannintory");
+    settings.setValue("window/state", saveState(1));
+    settings.setValue("window/geometry", saveGeometry());
+    QMainWindow::closeEvent(event);
+}
+
 void MainWindow::createInterface()
 {
-    // Menus (File and Help are still empty)
     menuBar()->addMenu(tr("File"));
     QMenu *editMenu = menuBar()->addMenu(tr("Edit"));
     editMenu->addMenu(m_view->rotateMenu());
@@ -60,7 +85,6 @@ void MainWindow::createInterface()
     QMenu *viewMenu = menuBar()->addMenu(tr("View"));
     menuBar()->addMenu(tr("Help"));
 
-    // Catalog panel, buildings grouped by category
     auto *dock = new QDockWidget(tr("Catalog"), this);
     auto *panel = new QWidget(dock);
     auto *search = new QLineEdit(panel);
@@ -80,7 +104,7 @@ void MainWindow::createInterface()
         }
 
         auto *entry = new QTreeWidgetItem(category, {type.name});
-        entry->setData(0, Qt::UserRole, type.id); // sent by drag and drop
+        entry->setData(0, Qt::UserRole, type.id);
 
         const QString texture = BuildingItem::texturePath(type.id);
         if (QFile::exists(texture))
@@ -88,20 +112,17 @@ void MainWindow::createInterface()
     }
     tree->expandAll();
 
-    // A single click on a category opens or closes it
     tree->setExpandsOnDoubleClick(false);
     connect(tree, &QTreeWidget::itemClicked, tree, [](QTreeWidgetItem *item) {
         if (!item->parent())
             item->setExpanded(!item->isExpanded());
     });
 
-    // Live filtering on building and category names
     static constexpr int kWasExpandedRole = Qt::UserRole + 1;
     connect(search, &QLineEdit::textChanged, tree,
             [tree, searching = false](const QString &text) mutable {
                 for (int i = 0; i < tree->topLevelItemCount(); ++i) {
                     QTreeWidgetItem *category = tree->topLevelItem(i);
-                    // Remember which categories were open before the search started
                     if (!searching)
                         category->setData(0, kWasExpandedRole, category->isExpanded());
 
@@ -128,17 +149,18 @@ void MainWindow::createInterface()
     dock->setWidget(panel);
     addDockWidget(Qt::LeftDockWidgetArea, dock);
 
-    // This action stays in sync with the panel visibility
     QAction *toggleCatalog = dock->toggleViewAction();
     toggleCatalog->setIcon(QIcon(":/icons/tools/catalog_icon.png"));
     viewMenu->addAction(toggleCatalog);
+
+    createPropertiesPanel();
+    viewMenu->addAction(m_propertiesDock->toggleViewAction());
 
     QToolBar *toolBar = addToolBar(tr("Tools"));
     toolBar->setIconSize(QSize(48, 48));
     toolBar->setMovable(false);
     toolBar->addAction(toggleCatalog);
 
-    // Belt drawing tool, stays pressed while active
     QAction *drawBeltAction = toolBar->addAction(QIcon(":/icons/tools/draw_belt_icon.png"),
                                                  tr("Draw belt"));
     drawBeltAction->setCheckable(true);
@@ -146,11 +168,9 @@ void MainWindow::createInterface()
     connect(m_view, &PlanView::drawBeltCancelled, drawBeltAction,
             [drawBeltAction] { drawBeltAction->setChecked(false); });
 
-
     QAction *verifyAction = toolBar->addAction(QIcon(":/icons/tools/verify_icon.png"), tr("Verify"));
     connect(verifyAction, &QAction::triggered, this, &MainWindow::runVerification);
 
-    // Cursor position, on the right side of the status bar
     const QString noPosition = QStringLiteral("X: -  Y: -");
     auto *cursorLabel = new QLabel(noPosition, this);
     statusBar()->addPermanentWidget(cursorLabel);
@@ -161,6 +181,144 @@ void MainWindow::createInterface()
     });
     connect(m_view, &PlanView::cursorLeft, cursorLabel,
             [cursorLabel, noPosition] { cursorLabel->setText(noPosition); });
+
+    QSettings settings("FWNdevOfficial", "SatisPlannintory");
+    if (settings.contains("window/state"))
+        restoreState(settings.value("window/state").toByteArray(), 1);
+    else
+        m_propertiesDock->setFloating(true);
+    if (settings.contains("window/geometry"))
+        restoreGeometry(settings.value("window/geometry").toByteArray());
+
+    refreshProperties();
+}
+
+void MainWindow::createPropertiesPanel()
+{
+    m_propertiesDock = new QDockWidget(tr("Properties"), this);
+    m_propertiesDock->setObjectName("machinePropertiesDock");
+    m_propertiesDock->setAllowedAreas(Qt::AllDockWidgetAreas);
+    m_propertiesDock->setFeatures(QDockWidget::DockWidgetMovable
+                                  | QDockWidget::DockWidgetFloatable
+                                  | QDockWidget::DockWidgetClosable);
+
+    auto *panel = new QWidget(m_propertiesDock);
+    auto *layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(10, 10, 10, 10);
+
+    m_selectionLabel = new QLabel(tr("Select a machine to edit its properties."), panel);
+    m_selectionLabel->setWordWrap(true);
+    layout->addWidget(m_selectionLabel);
+
+    auto *globalGroup = new QGroupBox(tr("Global"), panel);
+    auto *globalForm = new QFormLayout(globalGroup);
+    m_posX = new QDoubleSpinBox(globalGroup);
+    m_posY = new QDoubleSpinBox(globalGroup);
+    for (QDoubleSpinBox *spin : {m_posX, m_posY}) {
+        spin->setRange(-2000.0, 2000.0);
+        spin->setDecimals(1);
+        spin->setSuffix(tr(" m"));
+        spin->setKeyboardTracking(false);
+    }
+    globalForm->addRow(tr("Pos X"), m_posX);
+    globalForm->addRow(tr("Pos Y"), m_posY);
+    layout->addWidget(globalGroup);
+
+    auto *productionGroup = new QGroupBox(tr("Production"), panel);
+    auto *productionForm = new QFormLayout(productionGroup);
+    m_recipeCombo = new QComboBox(productionGroup);
+    m_recipeCombo->setMinimumWidth(180);
+    m_clockSpin = new QDoubleSpinBox(productionGroup);
+    m_clockSpin->setRange(0.1, 250.0);
+    m_clockSpin->setDecimals(1);
+    m_clockSpin->setSingleStep(1.0);
+    m_clockSpin->setSuffix(" %");
+    m_clockSpin->setKeyboardTracking(false);
+    productionForm->addRow(tr("Recipe"), m_recipeCombo);
+    productionForm->addRow(tr("Clock"), m_clockSpin);
+    layout->addWidget(productionGroup);
+    layout->addStretch();
+
+    m_propertiesDock->setWidget(panel);
+    addDockWidget(Qt::RightDockWidgetArea, m_propertiesDock);
+
+    connect(m_posX, &QDoubleSpinBox::editingFinished, this, [this] {
+        if (m_updatingProperties)
+            return;
+        if (BuildingItem *building = m_view->selectedBuilding())
+            building->setPos(m_posX->value(), building->pos().y());
+    });
+    connect(m_posY, &QDoubleSpinBox::editingFinished, this, [this] {
+        if (m_updatingProperties)
+            return;
+        if (BuildingItem *building = m_view->selectedBuilding())
+            building->setPos(building->pos().x(), m_posY->value());
+    });
+    connect(m_recipeCombo, qOverload<int>(&QComboBox::currentIndexChanged),
+            this, [this](int index) {
+                if (m_updatingProperties || index < 0)
+                    return;
+                if (BuildingItem *building = m_view->selectedBuilding())
+                    building->setRecipeId(m_recipeCombo->itemData(index).toString());
+            });
+    connect(m_clockSpin, &QDoubleSpinBox::valueChanged, this, [this](double value) {
+        if (m_updatingProperties)
+            return;
+        if (BuildingItem *building = m_view->selectedBuilding())
+            building->setClock(value);
+    });
+}
+
+void MainWindow::refreshProperties()
+{
+    if (!m_view || !m_propertiesDock)
+        return;
+
+    m_updatingProperties = true;
+    BuildingItem *building = m_view->selectedBuilding();
+    const bool hasBuilding = building != nullptr;
+
+    m_posX->setEnabled(hasBuilding);
+    m_posY->setEnabled(hasBuilding);
+    m_recipeCombo->setEnabled(hasBuilding);
+    m_clockSpin->setEnabled(hasBuilding);
+
+    if (!building) {
+        const bool hasSelection = !m_view->scene()->selectedItems().isEmpty();
+        m_selectionLabel->setText(hasSelection
+            ? tr("Select one machine to edit its properties.")
+            : tr("Select a machine to edit its properties."));
+        m_posX->setValue(0);
+        m_posY->setValue(0);
+        m_recipeCombo->clear();
+        m_clockSpin->setValue(100.0);
+        m_updatingProperties = false;
+        return;
+    }
+
+    m_selectionLabel->setText(building->name());
+    m_posX->setValue(building->pos().x());
+    m_posY->setValue(building->pos().y());
+
+    m_recipeCombo->clear();
+    const QList<RecipeType> recipes = m_recipeCatalog.recipesForMachine(building->typeId());
+    for (const RecipeType &recipe : recipes)
+        m_recipeCombo->addItem(recipe.name, recipe.id);
+
+    const int recipeIndex = m_recipeCombo->findData(building->recipeId());
+    if (recipeIndex >= 0)
+        m_recipeCombo->setCurrentIndex(recipeIndex);
+    else if (!recipes.isEmpty())
+        m_recipeCombo->setCurrentIndex(0);
+    else
+        m_recipeCombo->addItem(tr("No compatible recipe"));
+
+    m_clockSpin->setValue(building->clock());
+    m_updatingProperties = false;
+
+    // Initialize a machine's recipe to the first compatible recipe if none was chosen.
+    if (building->recipeId().isEmpty() && !recipes.isEmpty())
+        building->setRecipeId(recipes.first().id);
 }
 
 void MainWindow::runVerification()
@@ -176,7 +334,7 @@ void MainWindow::runVerification()
 
         connect(m_issueList, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
             const int row = m_issueList->row(item);
-            if (row < m_issues.size()) // the "No errors found" line has no issue
+            if (row < m_issues.size())
                 m_view->showIssue(m_issues.at(row));
         });
     }
@@ -188,7 +346,6 @@ void MainWindow::runVerification()
     if (m_issues.isEmpty())
         m_issueList->addItem(tr("No errors found"));
 
-    // Non modal, the plan stays usable while the window is open
     m_verifyDialog->show();
     m_verifyDialog->raise();
     m_verifyDialog->activateWindow();
