@@ -159,6 +159,7 @@ void MainWindow::createInterface()
     viewMenu->addAction(m_propertiesDock->toggleViewAction());
 
     QToolBar *toolBar = addToolBar(tr("Tools"));
+    toolBar->setObjectName("mainToolBar");
     toolBar->setIconSize(QSize(48, 48));
     toolBar->setMovable(false);
     toolBar->addAction(toggleCatalog);
@@ -167,7 +168,7 @@ void MainWindow::createInterface()
                                                  tr("Draw belt"));
     drawBeltAction->setCheckable(true);
     connect(drawBeltAction, &QAction::toggled, m_view, &PlanView::setDrawBeltMode);
-    connect(m_view, &PlanView::drawBeltCancelled, drawBeltAction,
+    connect(m_view, &PlanView::drawBeltCancelled, this,
             [drawBeltAction] { drawBeltAction->setChecked(false); });
 
     QAction *verifyAction = toolBar->addAction(QIcon(":/icons/tools/verify_icon.png"), tr("Verify"));
@@ -279,7 +280,16 @@ void MainWindow::refreshProperties()
         return;
 
     m_updatingProperties = true;
-    BuildingItem *building = m_view->selectedBuilding();
+    if (BuildingItem *selected = m_view->selectedBuilding())
+        m_propertiesBuilding = selected;
+
+    // Keep the last selected machine when the user clicks empty space.
+    // Clear the cached pointer only after that machine has been removed.
+    if (m_propertiesBuilding
+        && !m_view->scene()->items().contains(m_propertiesBuilding))
+        m_propertiesBuilding = nullptr;
+
+    BuildingItem *building = m_propertiesBuilding;
     const bool hasBuilding = building != nullptr;
 
     m_posX->setEnabled(hasBuilding);
@@ -288,10 +298,7 @@ void MainWindow::refreshProperties()
     m_clockSpin->setEnabled(hasBuilding);
 
     if (!building) {
-        const bool hasSelection = !m_view->scene()->selectedItems().isEmpty();
-        m_selectionLabel->setText(hasSelection
-            ? tr("Select one machine to edit its properties.")
-            : tr("Select a machine to edit its properties."));
+        m_selectionLabel->setText(tr("Select a machine to edit its properties."));
         m_posX->setValue(0);
         m_posY->setValue(0);
         m_recipeCombo->clear();
