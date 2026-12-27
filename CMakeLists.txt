@@ -25,6 +25,7 @@ qt_add_executable(SatisPlannintory
     src/ui/catalogtree.h
     src/items/beltitem.h
     src/items/buildings/data/logistics/splitter.json
+    src/items/buildings/data/logistics/merger.json
 )
 
 # Allows #include "planview.h" without relative paths
@@ -67,6 +68,12 @@ qt_add_resources(SatisPlannintory "building_data"
         src/items/buildings/data/production/smelter.json
         src/items/buildings/data/production/constructor.json
         src/items/buildings/data/production/assembler.json
+<<<<<<< Updated upstream
+=======
+        src/items/buildings/data/logistics/splitter.json
+        src/items/buildings/data/logistics/splitter.json
+        src/items/buildings/data/logistics/merger.json
+>>>>>>> Stashed changes
 )
 # Toolbar icons, available at runtime under ":/icons/"
 qt_add_resources(SatisPlannintory "ui_icons"
@@ -86,4 +93,10 @@ qt_add_resources(SatisPlannintory "building_textures"
         src/items/buildings/texture/smelter.png
         src/items/buildings/texture/constructor.png
         src/items/buildings/texture/assembler.png
+<<<<<<< Updated upstream
 )
+=======
+        src/items/buildings/texture/splitter.png
+        src/items/buildings/texture/merger.png
+)
+>>>>>>> Stashed changes
