@@ -26,6 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
     resize(1200, 800);
 
     m_catalog.load(":/buildings");
+    m_recipeCatalog.load(":/recipes");
 
     auto *view = new PlanView(this);
     setCentralWidget(view);
