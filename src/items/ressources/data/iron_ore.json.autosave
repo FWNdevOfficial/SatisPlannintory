@@ -1,7 +1,0 @@
-{
-    "id":"iron_ore",
-    "name":"Iron ore",
-    "stack_size":100,
-    "item_type":"item"
-
-}
