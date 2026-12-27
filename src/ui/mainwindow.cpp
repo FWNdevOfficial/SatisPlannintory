@@ -406,8 +406,9 @@ void MainWindow::refreshProperties()
 
     m_recipeInputsLabel->setText(formatIngredients(recipe->inputs));
     m_recipeOutputsLabel->setText(formatIngredients(recipe->outputs));
+    const qreal effectiveCycleTime = recipe->cycleTime * 100.0 / building->clock();
     m_clockTimeLabel->setText(QStringLiteral("%1 s")
-                                  .arg(QString::number(recipe->cycleTime, 'g', 6)));
+                                  .arg(QString::number(effectiveCycleTime, 'g', 6)));
     m_throughputInputsLabel->setText(formatThroughput(recipe->inputs));
     m_throughputOutputsLabel->setText(formatThroughput(recipe->outputs));
     m_updatingProperties = false;
