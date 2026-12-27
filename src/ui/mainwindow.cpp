@@ -87,6 +87,7 @@ void MainWindow::createInterface()
     menuBar()->addMenu(tr("Help"));
 
     auto *dock = new QDockWidget(tr("Catalog"), this);
+    dock->setObjectName("catalogDock");
     auto *panel = new QWidget(dock);
     auto *search = new QLineEdit(panel);
     search->setPlaceholderText(tr("Search..."));
@@ -307,6 +308,7 @@ void MainWindow::refreshProperties()
     const QList<RecipeType> recipes = m_recipeCatalog.recipesForMachine(building->typeId());
     for (const RecipeType &recipe : recipes)
         m_recipeCombo->addItem(recipe.name, recipe.id);
+    m_recipeCombo->setEnabled(!recipes.isEmpty());
 
     const int recipeIndex = m_recipeCombo->findData(building->recipeId());
     if (recipeIndex >= 0)
