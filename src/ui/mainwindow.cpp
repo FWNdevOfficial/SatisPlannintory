@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QGraphicsScene>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -247,12 +248,14 @@ void MainWindow::createPropertiesPanel()
             return;
         if (BuildingItem *building = m_view->selectedBuilding())
             building->setPos(m_posX->value(), building->pos().y());
+        refreshProperties();
     });
     connect(m_posY, &QDoubleSpinBox::editingFinished, this, [this] {
         if (m_updatingProperties)
             return;
         if (BuildingItem *building = m_view->selectedBuilding())
             building->setPos(building->pos().x(), m_posY->value());
+        refreshProperties();
     });
     connect(m_recipeCombo, qOverload<int>(&QComboBox::currentIndexChanged),
             this, [this](int index) {
