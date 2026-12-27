@@ -65,6 +65,14 @@ void PlanView::addBuilding(const BuildingType &type, const QPointF &position)
     updateOverlaps();
 }
 
+BuildingItem *PlanView::selectedBuilding() const
+{
+    const QList<QGraphicsItem *> selected = scene()->selectedItems();
+    if (selected.size() != 1)
+        return nullptr;
+    return dynamic_cast<BuildingItem *>(selected.first());
+}
+
 void PlanView::drawBackground(QPainter *painter, const QRectF &rect)
 {
     painter->fillRect(rect, QColor(45, 45, 48));
@@ -152,6 +160,7 @@ void PlanView::mouseReleaseEvent(QMouseEvent *event)
     if (event->button() == Qt::RightButton || m_drawingBelt)
         return;
     QGraphicsView::mouseReleaseEvent(event);
+    emit buildingPropertiesChanged();
 }
 void PlanView::dragEnterEvent(QDragEnterEvent *event)
 {
@@ -234,7 +243,9 @@ void PlanView::contextMenuEvent(QContextMenuEvent *event)
     }
 
     QMenu menu(this);
-    menu.addAction(tr("Properties"))->setEnabled(false); // not implemented yet
+    QAction *propertiesAction = menu.addAction(tr("Properties"));
+    connect(propertiesAction, &QAction::triggered, this,
+            &PlanView::showBuildingPropertiesRequested);
     menu.addAction(tr("Copy"))->setEnabled(false);       // not implemented yet
     menu.addMenu(m_rotateMenu);
     menu.addSeparator();
@@ -250,6 +261,7 @@ void PlanView::rotateSelectedBuildings(int degrees)
             building->turn(degrees);
     }
     updateOverlaps();
+    emit buildingPropertiesChanged();
 }
 
 void PlanView::removeSelectedBuildings()
@@ -260,6 +272,7 @@ void PlanView::removeSelectedBuildings()
             delete item; // also removes it from the scene, with its label
     }
     updateOverlaps();
+    emit buildingPropertiesChanged();
 }
 
 void PlanView::setDrawBeltMode(bool active)
