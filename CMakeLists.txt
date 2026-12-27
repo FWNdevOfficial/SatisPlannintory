@@ -18,17 +18,13 @@ qt_add_executable(SatisPlannintory
     src/view/planview.h
 
     src/items/buildingitem.h
+    src/items/beltitem.h
     src/items/buildings/buildingtype.h
     src/items/buildings/buildingcatalog.h
     src/items/buildings/buildingcatalog.cpp
-    src/ui/catalogtree.h
-    src/ui/catalogtree.h
-    src/items/beltitem.h
-    src/items/buildings/data/logistics/splitter.json
-    src/items/buildings/data/logistics/merger.json
-    src/items/ressources/data/iron_ore.json
-    src/items/recipes/data/recipe_iron_ingot_base.json
-    src/items/ressources/data/iron_ingot.json
+    src/items/recipes/recipetype.h
+    src/items/recipes/recipecatalog.h
+    src/items/recipes/recipecatalog.cpp
 )
 
 # Allows #include "planview.h" without relative paths
@@ -38,6 +34,7 @@ target_include_directories(SatisPlannintory
         src/view
         src/items
         src/items/buildings
+        src/items/recipes
 )
 
 qt_add_translations(
@@ -72,9 +69,20 @@ qt_add_resources(SatisPlannintory "building_data"
         src/items/buildings/data/production/constructor.json
         src/items/buildings/data/production/assembler.json
         src/items/buildings/data/logistics/splitter.json
-        src/items/buildings/data/logistics/splitter.json
         src/items/buildings/data/logistics/merger.json
 )
+
+# Embed every recipe JSON file. CONFIGURE_DEPENDS makes CMake reconfigure
+# when recipe files are added or removed.
+file(GLOB_RECURSE RECIPE_DATA_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/items/recipes/data/*.json"
+)
+qt_add_resources(SatisPlannintory "recipe_data"
+    PREFIX "/recipes"
+    BASE src/items/recipes/data
+    FILES ${RECIPE_DATA_FILES}
+)
+
 # Toolbar icons, available at runtime under ":/icons/"
 qt_add_resources(SatisPlannintory "ui_icons"
     PREFIX "/icons"
