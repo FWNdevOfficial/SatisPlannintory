@@ -22,6 +22,7 @@
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QStatusBar>
+#include <QStringList>
 #include <QToolBar>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -387,7 +388,7 @@ void MainWindow::refreshProperties()
             lines.append(QStringLiteral("%1 × %2")
                              .arg(itemName, QString::number(ingredient.quantity, 'g', 6)));
         }
-        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\\n"));
+        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\n"));
     };
     const auto formatThroughput = [recipe, building](const QList<RecipeIngredient> &ingredients) {
         QStringList lines;
@@ -400,7 +401,7 @@ void MainWindow::refreshProperties()
             lines.append(QStringLiteral("%1: %2 item/min")
                              .arg(itemName, QString::number(rate, 'f', 2)));
         }
-        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\\n"));
+        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\n"));
     };
 
     m_recipeInputsLabel->setText(formatIngredients(recipe->inputs));
