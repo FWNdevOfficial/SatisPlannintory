@@ -93,8 +93,13 @@ void PlanView::wheelEvent(QWheelEvent *event)
 {
     const qreal factor = event->angleDelta().y() > 0 ? 1.15 : 1 / 1.15;
     const qreal next = transform().m11() * factor;
-    if (next > 1 && next < 60)
+    if (next > 1 && next < 60) {
+        // Preserve the scene position at the center of the viewport while zooming.
+        const QPointF viewCenter = mapToScene(viewport()->rect().center());
         scale(factor, factor);
+        centerOn(viewCenter);
+    }
+    event->accept();
 }
 
 void PlanView::mousePressEvent(QMouseEvent *event)
