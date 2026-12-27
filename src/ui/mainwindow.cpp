@@ -5,6 +5,7 @@
 #include "catalogtree.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDialog>
@@ -25,6 +26,7 @@
 #include <QStringList>
 #include <QToolBar>
 #include <QTreeWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -179,6 +181,37 @@ void MainWindow::createInterface()
     connect(drawBeltAction, &QAction::toggled, m_view, &PlanView::setDrawBeltMode);
     connect(m_view, &PlanView::drawBeltCancelled, this,
             [drawBeltAction] { drawBeltAction->setChecked(false); });
+
+    // Right-clicking the belt tool selects the tier used by subsequent belts.
+    QSettings beltSettings("FWNdevOfficial", "SatisPlannintory");
+    const int savedBeltTier = qBound(1, beltSettings.value("belts/tier", 1).toInt(), 6);
+    m_view->setBeltTier(savedBeltTier);
+
+    auto *beltButton = qobject_cast<QToolButton *>(toolBar->widgetForAction(drawBeltAction));
+    if (beltButton) {
+        beltButton->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(beltButton, &QWidget::customContextMenuRequested, this,
+                [this, beltButton] (const QPoint &position) {
+                    static constexpr int capacities[] = {60, 120, 270, 480, 720, 1200};
+                    QMenu menu(this);
+                    auto *tiers = new QActionGroup(&menu);
+                    tiers->setExclusive(true);
+                    for (int tier = 1; tier <= 6; ++tier) {
+                        QAction *action = menu.addAction(
+                            QStringLiteral("MK %1 — %2/min").arg(tier).arg(capacities[tier - 1]));
+                        action->setCheckable(true);
+                        action->setChecked(m_view->beltTier() == tier);
+                        tiers->addAction(action);
+                        connect(action, &QAction::triggered, this, [this, tier] {
+                            m_view->setBeltTier(tier);
+                            QSettings settings("FWNdevOfficial", "SatisPlannintory");
+                            settings.setValue("belts/tier", tier);
+                            settings.sync();
+                        });
+                    }
+                    menu.exec(beltButton->mapToGlobal(position));
+                });
+    }
 
     QAction *verifyAction = toolBar->addAction(QIcon(":/icons/tools/verify_icon.png"), tr("Verify"));
     connect(verifyAction, &QAction::triggered, this, &MainWindow::runVerification);
