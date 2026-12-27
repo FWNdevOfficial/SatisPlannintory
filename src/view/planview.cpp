@@ -207,14 +207,27 @@ void PlanView::contextMenuEvent(QContextMenuEvent *event)
         return;
     }
 
-    // The item under the cursor may be the label, so walk up to the building
+    // Belts have a simpler context menu: they can only be removed.
     QGraphicsItem *item = itemAt(event->pos());
+    if (dynamic_cast<BeltItem *>(item)) {
+        if (!item->isSelected()) {
+            scene()->clearSelection();
+            item->setSelected(true);
+        }
+
+        QMenu menu(this);
+        menu.addAction(m_removeAction);
+        menu.exec(event->globalPos());
+        return;
+    }
+
+    // The item under the cursor may be the label, so walk up to the building.
     while (item && !dynamic_cast<BuildingItem *>(item))
         item = item->parentItem();
     if (!item)
         return;
 
-    // Right click outside the current selection selects only this building
+    // Right click outside the current selection selects only this building.
     if (!item->isSelected()) {
         scene()->clearSelection();
         item->setSelected(true);
