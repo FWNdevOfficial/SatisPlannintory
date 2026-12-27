@@ -224,19 +224,24 @@ private:
         return route;
     }
 
-    // Draw one directional chevron per belt tier, evenly spaced along the route.
+    // Draw a compact chain of chevrons at the center of the belt.
     void drawArrow(QPainter *painter) const
     {
         const qreal totalLength = path().length();
         if (totalLength < 0.6)
             return;
 
+        // Each chevron is 0.6 m long; keep them adjacent instead of spreading
+        // them over the full belt. Short belts compress the group slightly.
+        const qreal spacing = qMin(0.6, totalLength / (m_tier + 1));
+        const qreal center = totalLength / 2;
+
         painter->save();
         painter->setPen(QPen(QColor(70, 70, 75), 0.25));
 
         for (int i = 0; i < m_tier; ++i) {
-            const qreal distance = totalLength * (i + 1) / (m_tier + 1);
-            const qreal percent = path().percentAtLength(distance);
+            const qreal distance = center + (i - (m_tier - 1) / 2.0) * spacing;
+            const qreal percent = path().percentAtLength(qBound(0.0, distance, totalLength));
             painter->save();
             painter->translate(path().pointAtPercent(percent));
             painter->rotate(-path().angleAtPercent(percent)); // Qt angles are counterclockwise
