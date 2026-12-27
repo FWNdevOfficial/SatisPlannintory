@@ -34,6 +34,8 @@ public:
     BuildingItem *selectedBuilding() const;
 
     void setDrawBeltMode(bool active);
+    void setBeltTier(int tier) { m_beltTier = qBound(1, tier, 6); }
+    int beltTier() const { return m_beltTier; }
     QList<PlanIssue> verify() const;
     void showIssue(const PlanIssue &issue);
 
@@ -79,6 +81,7 @@ private:
     QAction *m_removeAction = nullptr;
     bool m_panning = false;
     bool m_drawingBelt = false;
+    int m_beltTier = 1;
     BeltItem *m_previewBelt = nullptr;
     QGraphicsEllipseItem *m_snapMarker = nullptr;
     QPoint m_lastPos;
