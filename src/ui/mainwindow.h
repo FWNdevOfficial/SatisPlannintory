@@ -7,8 +7,13 @@
 
 #include <QMainWindow>
 
+class QCloseEvent;
+class QComboBox;
 class QDialog;
+class QDoubleSpinBox;
+class QLabel;
 class QListWidget;
+class QDockWidget;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -24,18 +29,30 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private:
     void createInterface();
+    void createPropertiesPanel();
+    void refreshProperties();
     void runVerification();
 
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
     RecipeCatalog m_recipeCatalog;
     PlanView *m_view = nullptr;
+    QDockWidget *m_propertiesDock = nullptr;
+    QDoubleSpinBox *m_posX = nullptr;
+    QDoubleSpinBox *m_posY = nullptr;
+    QComboBox *m_recipeCombo = nullptr;
+    QDoubleSpinBox *m_clockSpin = nullptr;
+    QLabel *m_selectionLabel = nullptr;
+    bool m_updatingProperties = false;
 
-    // Verification window, created on first use
     QDialog *m_verifyDialog = nullptr;
     QListWidget *m_issueList = nullptr;
     QList<PlanIssue> m_issues;
 };
+
 #endif // MAINWINDOW_H
