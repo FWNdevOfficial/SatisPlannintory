@@ -302,7 +302,7 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
     if (isStart) {
         if (isInsideBuilding(target.position))
             return;
-        m_previewBelt = new BeltItem(target);
+        m_previewBelt = new BeltItem(target, m_beltTier);
         scene()->addItem(m_previewBelt);
         return;
     }
