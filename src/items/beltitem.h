@@ -25,15 +25,24 @@ public:
 
     enum class State { Preview, Blocked, Placed };
 
-    explicit BeltItem(const BeltConnector &start)
+    explicit BeltItem(const BeltConnector &start, int tier = 1)
         : m_start(start)
         , m_end(start)
+        , m_tier(qBound(1, tier, 6))
     {
         setZValue(-1); // belts stay under the buildings
         setState(State::Preview);
     }
 
     // Items travel from start to end
+    static int capacityForTier(int tier)
+    {
+        static constexpr int capacities[] = {60, 120, 270, 480, 720, 1200};
+        return capacities[qBound(1, tier, 6) - 1];
+    }
+
+    int tier() const { return m_tier; }
+    int capacity() const { return capacityForTier(m_tier); }
     BeltConnector start() const { return m_start; }
     BeltConnector end() const { return m_end; }
 
@@ -121,6 +130,7 @@ public:
         QPen pen(color, kWidth);
         pen.setCapStyle(Qt::FlatCap);
         setPen(pen);
+        setToolTip(QStringLiteral("MK %1 — %2 items/min").arg(m_tier).arg(capacity()));
         setFlag(ItemIsSelectable, state == State::Placed);
     }
 
@@ -230,6 +240,7 @@ private:
 
     BeltConnector m_start;
     BeltConnector m_end;
+    int m_tier = 1;
     const bool m_freeStart = m_start.direction.isNull(); // no imposed direction
 };
 
