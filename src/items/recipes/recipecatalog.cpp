@@ -49,7 +49,10 @@ void RecipeCatalog::loadFile(const QString &path)
     RecipeType recipe;
     recipe.id = object.value("id").toString();
     recipe.name = object.value("name").toString();
-    recipe.cycleTime = object.value("cycle_time").toDouble();
+    // clock_time is the preferred JSON key; cycle_time remains supported for existing data.
+    recipe.cycleTime = object.contains("clock_time")
+                           ? object.value("clock_time").toDouble()
+                           : object.value("cycle_time").toDouble();
 
     // Accept a string for compatibility with the first recipe format,
     // and an array when a recipe is available in several machine types.
