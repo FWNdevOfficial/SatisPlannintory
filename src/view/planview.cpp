@@ -245,6 +245,7 @@ void PlanView::contextMenuEvent(QContextMenuEvent *event)
 
     QMenu menu(this);
     QAction *propertiesAction = menu.addAction(tr("Properties"));
+    propertiesAction->setEnabled(selectedBuilding() != nullptr);
     connect(propertiesAction, &QAction::triggered, this,
             &PlanView::showBuildingPropertiesRequested);
     menu.addAction(tr("Copy"))->setEnabled(false);       // not implemented yet
