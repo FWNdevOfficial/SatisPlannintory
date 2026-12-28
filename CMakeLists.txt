@@ -25,6 +25,9 @@ qt_add_executable(SatisPlannintory
     src/items/recipes/recipetype.h
     src/items/recipes/recipecatalog.h
     src/items/recipes/recipecatalog.cpp
+    src/items/buildings/data/nodes/ore_node.json
+    src/items/buildings/data/nodes/oil_node.json
+    src/items/buildings/data/nodes/ressource_well_extractor_node.json
 )
 
 # Allows #include "planview.h" without relative paths

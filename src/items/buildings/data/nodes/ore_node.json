@@ -1,0 +1,13 @@
+{
+    "id":"ore_node",
+    "name":"Ore node",
+    "default_raw":"normal",
+    "ports":[
+      {
+          "type": "output",
+          "item_type": "item",
+          "cor_x": 0,
+          "cor_y": 4
+       }
+    ]
+}
