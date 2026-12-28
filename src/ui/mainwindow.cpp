@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QGraphicsScene>
 #include <QLabel>
 #include <QLineEdit>
@@ -23,6 +24,7 @@
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QStatusBar>
+#include <QStackedWidget>
 #include <QStringList>
 #include <QToolBar>
 #include <QTreeWidget>
@@ -100,7 +102,40 @@ void MainWindow::createInterface()
     editMenu->addSeparator();
     editMenu->addAction(m_view->deleteSelectionAction());
     editMenu->addSeparator();
-    editMenu->addAction(tr("Preferences"));
+    QAction *preferencesAction = editMenu->addAction(tr("Preferences"));
+    connect(preferencesAction, &QAction::triggered, this, [this] {
+        auto *dialog = new QDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setWindowTitle(tr("Preferences"));
+        dialog->resize(640, 420);
+        dialog->setWindowModality(Qt::NonModal);
+
+        auto *layout = new QHBoxLayout(dialog);
+        auto *categories = new QListWidget(dialog);
+        auto *pages = new QStackedWidget(dialog);
+
+        const QStringList categoryNames = {
+            tr("General"),
+            tr("Editor"),
+            tr("Simulation")
+        };
+        for (const QString &name : categoryNames) {
+            categories->addItem(name);
+            pages->addWidget(new QWidget(pages));
+        }
+
+        categories->setFixedWidth(150);
+        categories->setCurrentRow(0);
+        layout->addWidget(categories);
+        layout->addWidget(pages, 1);
+
+        connect(categories, &QListWidget::currentRowChanged,
+                pages, &QStackedWidget::setCurrentIndex);
+
+        dialog->show();
+        dialog->raise();
+        dialog->activateWindow();
+    });
     QMenu *viewMenu = menuBar()->addMenu(tr("View"));
     menuBar()->addMenu(tr("Help"));
 
