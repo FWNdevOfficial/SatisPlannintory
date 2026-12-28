@@ -99,6 +99,8 @@ void MainWindow::createInterface()
     editMenu->addMenu(m_view->rotateMenu());
     editMenu->addSeparator();
     editMenu->addAction(m_view->deleteSelectionAction());
+    editMenu->addSeparator();
+    editMenu->addAction(tr("Preferences"));
     QMenu *viewMenu = menuBar()->addMenu(tr("View"));
     menuBar()->addMenu(tr("Help"));
 
