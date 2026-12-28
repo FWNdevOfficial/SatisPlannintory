@@ -35,6 +35,7 @@ void BuildingCatalog::loadFile(const QString &path)
     type.id = object.value("id").toString();
     type.name = object.value("name").toString();
     type.category = object.value("category").toString();
+    type.texture = object.value("texture").toString();
     type.width = object.value("width").toDouble();
     type.length = object.value("length").toDouble();
     type.color = QColor::fromString(object.value("color").toString());
