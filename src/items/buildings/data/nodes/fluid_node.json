@@ -12,7 +12,7 @@
             "type": "output",
             "item_type": "fluid",
             "cor_x": 0,
-            "cor_y": 1.25
+            "cor_y": -1.25
         }
     ]
 }
