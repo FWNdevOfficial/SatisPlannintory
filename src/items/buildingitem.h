@@ -10,6 +10,8 @@
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
+#include <QTimer>
+#include <QToolTip>
 #include <cmath>
 
 class BuildingItem : public QGraphicsRectItem
@@ -34,6 +36,15 @@ public:
         m_label->setScale(0.08);
         m_label->hide();
         updateLabel();
+        m_hoverTimer.setSingleShot(true);
+        connect(&m_hoverTimer, &QTimer::timeout, [this] {
+            if (!m_hovering)
+                return;
+            m_hoverVisible = true;
+            m_label->show();
+            if (!m_hoverDetails.isEmpty())
+                QToolTip::showText(m_hoverScreenPos, m_hoverDetails);
+        });
     }
 
     QString typeId() const { return m_typeId; }
@@ -45,6 +56,13 @@ public:
 
     qreal clock() const { return m_clock; }
     void setClock(qreal percent) { m_clock = qBound<qreal>(0.1, percent, 250.0); }
+
+    void setHoverDetails(const QString &details)
+    {
+        m_hoverDetails = details;
+        if (m_hovering && m_hoverVisible && !m_hoverDetails.isEmpty())
+            QToolTip::showText(m_hoverScreenPos, m_hoverDetails);
+    }
 
     // Position of a port on the plan, follows moves and rotations
     QPointF portPosition(const BuildingPort &port) const
@@ -111,13 +129,28 @@ public:
 protected:
     void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override
     {
-        m_label->show();
+        m_hovering = true;
+        m_hoverVisible = false;
+        m_hoverScreenPos = event->screenPos();
+        m_label->hide();
+        QToolTip::hideText();
+        m_hoverTimer.start(2000);
         QGraphicsRectItem::hoverEnterEvent(event);
+    }
+
+    void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override
+    {
+        m_hoverScreenPos = event->screenPos();
+        QGraphicsRectItem::hoverMoveEvent(event);
     }
 
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override
     {
+        m_hovering = false;
+        m_hoverVisible = false;
+        m_hoverTimer.stop();
         m_label->hide();
+        QToolTip::hideText();
         QGraphicsRectItem::hoverLeaveEvent(event);
     }
 
@@ -160,6 +193,11 @@ private:
     QList<BuildingPort> m_ports;
     QPixmap m_texture;
     QGraphicsSimpleTextItem *m_label = nullptr;
+    QTimer m_hoverTimer;
+    QPoint m_hoverScreenPos;
+    QString m_hoverDetails;
+    bool m_hovering = false;
+    bool m_hoverVisible = false;
     bool m_overlapping = false;
 };
 
