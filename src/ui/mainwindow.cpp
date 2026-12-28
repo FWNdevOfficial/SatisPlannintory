@@ -54,19 +54,15 @@ MainWindow::MainWindow(QWidget *parent)
                 }
             });
     connect(view->scene(), &QGraphicsScene::selectionChanged, this, [this, view] {
-        if (view->selectedBuilding()) {
-            m_propertiesDock->show();
-            m_propertiesDock->raise();
-            if (m_propertiesDock->isFloating())
-                m_propertiesDock->activateWindow();
-        } else {
+        if (m_propertiesDock->isVisible() && !view->selectedBuilding())
             m_propertiesDock->hide();
-        }
         refreshProperties();
     });
     connect(view, &PlanView::buildingPropertiesChanged,
             this, &MainWindow::refreshProperties);
-    connect(view, &PlanView::showBuildingPropertiesRequested, this, [this] {
+    connect(view, &PlanView::showBuildingPropertiesRequested, this, [this, view] {
+        if (!view->selectedBuilding())
+            return;
         refreshProperties();
         m_propertiesDock->show();
         m_propertiesDock->raise();
@@ -391,13 +387,18 @@ void MainWindow::refreshProperties()
         m_recipeCombo->addItem(recipe.name, recipe.id);
     m_recipeCombo->setEnabled(!recipes.isEmpty());
 
+    if (building->recipeId().isEmpty() && !recipes.isEmpty())
+        building->setRecipeId(recipes.first().id);
+
     const int recipeIndex = m_recipeCombo->findData(building->recipeId());
-    if (recipeIndex >= 0)
+    if (recipeIndex >= 0) {
         m_recipeCombo->setCurrentIndex(recipeIndex);
-    else if (!recipes.isEmpty())
+    } else if (!recipes.isEmpty()) {
         m_recipeCombo->setCurrentIndex(0);
-    else
+        building->setRecipeId(recipes.first().id);
+    } else {
         m_recipeCombo->addItem(tr("No compatible recipe"));
+    }
 
     m_clockSpin->setValue(building->clock());
 
