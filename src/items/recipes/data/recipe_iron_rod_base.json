@@ -1,0 +1,18 @@
+{
+    "id": "recipe_iron_rod_base",
+    "name": "Iron rod",
+    "machines": ["constructor"],
+    "cycle_time": 4,
+    "inputs": [
+        {
+            "id": "iron_ingot",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "iron_rod",
+            "quantity": 1
+        }
+    ]
+}

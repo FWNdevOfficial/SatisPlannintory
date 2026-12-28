@@ -1,0 +1,18 @@
+{
+    "id": "recipe_copper_ingot_base",
+    "name": "Copper ingot",
+    "machines": ["smelter"],
+    "cycle_time": 2,
+    "inputs": [
+        {
+            "id": "copper_ore",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "copper_ingot",
+            "quantity": 1
+        }
+    ]
+}

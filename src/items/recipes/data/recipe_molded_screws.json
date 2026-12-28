@@ -1,0 +1,18 @@
+{
+    "id": "recipe_screws_molded",
+    "name": "Molded screws",
+    "machines": ["constructor"],
+    "cycle_time": 24,
+    "inputs": [
+        {
+            "id": "iron_ingot",
+            "quantity": 5
+        }
+    ],
+    "outputs": [
+        {
+            "id": "screws",
+            "quantity": 20
+        }
+    ]
+}

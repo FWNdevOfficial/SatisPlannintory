@@ -22,12 +22,25 @@ qt_add_executable(SatisPlannintory
     src/items/buildings/buildingtype.h
     src/items/buildings/buildingcatalog.h
     src/items/buildings/buildingcatalog.cpp
+
     src/items/recipes/recipetype.h
     src/items/recipes/recipecatalog.h
     src/items/recipes/recipecatalog.cpp
-    src/items/buildings/data/nodes/ore_node.json
-    src/items/buildings/data/nodes/oil_node.json
-    src/items/buildings/data/nodes/ressource_well_extractor_node.json
+
+     #-{recipes}----------------------------------------
+    src/items/ressources/data/copper_ingot.json
+    src/items/ressources/data/copper_ore.json
+    src/items/ressources/data/screws.json
+    src/items/ressources/data/reinforced_iron_plate.json
+    src/items/ressources/data/modular_frame.json
+    src/items/ressources/data/iron_rod.json
+     #-{recipes}----------------------------------------
+    src/items/recipes/data/recipe_copper_ingot_base.json
+    src/items/recipes/data/recipe_iron_rod_base.json
+    src/items/recipes/data/recipe_screws_base.json
+    src/items/recipes/data/recipe_molded_screws.json
+    src/items/recipes/data/recipe_reinforced_iron_plate_base.json
+    src/items/recipes/data/recipe_reinforced_iron_plate_bolted.json
 )
 
 # Allows #include "planview.h" without relative paths
@@ -73,6 +86,9 @@ qt_add_resources(SatisPlannintory "building_data"
         src/items/buildings/data/production/assembler.json
         src/items/buildings/data/logistics/splitter.json
         src/items/buildings/data/logistics/merger.json
+        src/items/buildings/data/nodes/ore_node.json
+        src/items/buildings/data/nodes/oil_node.json
+        src/items/buildings/data/nodes/ressource_well_extractor_node.json
 )
 
 # Embed every recipe JSON file. CONFIGURE_DEPENDS makes CMake reconfigure

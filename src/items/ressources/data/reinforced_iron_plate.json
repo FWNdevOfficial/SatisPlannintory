@@ -1,0 +1,7 @@
+{
+    "id":"reinforced_iron_plate",
+    "name":"Reinforced iron plate",
+    "stack_size":100,
+    "item_type":"item"
+
+}

@@ -1,0 +1,22 @@
+{
+    "id": "recipe_reinforced_iron_plate_base",
+    "name": "Bolted iron plate",
+    "machines": ["assembler"],
+    "cycle_time": 12,
+    "inputs": [
+        {
+            "id": "iron_plate",
+            "quantity": 18
+        },
+        {
+            "id": "screws",
+            "quantity": 50
+        }
+    ],
+    "outputs": [
+        {
+            "id": "reinforced_iron_plate",
+            "quantity": 3
+        }
+    ]
+}

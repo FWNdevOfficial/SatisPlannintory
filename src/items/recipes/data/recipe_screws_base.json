@@ -1,0 +1,18 @@
+{
+    "id": "recipe_screws_base",
+    "name": "Screws",
+    "machines": ["constructor"],
+    "cycle_time": 6,
+    "inputs": [
+        {
+            "id": "iron_rod",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "screws",
+            "quantity": 4
+        }
+    ]
+}

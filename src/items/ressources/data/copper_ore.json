@@ -1,0 +1,7 @@
+{
+    "id":"copper_ore",
+    "name":"Copper ore",
+    "stack_size":100,
+    "item_type":"item"
+
+}

@@ -1,0 +1,7 @@
+{
+    "id":"iron_rod",
+    "name":"Iron rod",
+    "stack_size":200,
+    "item_type":"item"
+
+}
