@@ -36,6 +36,7 @@ private:
     void createInterface();
     void createPropertiesPanel();
     void refreshProperties();
+    void updateBuildingHoverDetails(BuildingItem *building);
     void runVerification();
 
     Ui::MainWindow *ui;
