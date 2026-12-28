@@ -41,6 +41,7 @@ qt_add_executable(SatisPlannintory
     src/items/recipes/data/recipe_molded_screws.json
     src/items/recipes/data/recipe_reinforced_iron_plate_base.json
     src/items/recipes/data/recipe_reinforced_iron_plate_bolted.json
+    src/items/buildings/data/nodes/fluid_node.json
 )
 
 # Allows #include "planview.h" without relative paths

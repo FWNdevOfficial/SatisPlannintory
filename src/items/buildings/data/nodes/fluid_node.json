@@ -1,0 +1,17 @@
+{
+    "id": "fluid_node",
+    "name": "Fluid node",
+    "category": "node",
+    "width": 4,
+    "length": 4,
+    "color": "#8A8F98",
+    "default_raw": "normal",
+    "ports": [
+        {
+            "type": "output",
+            "item_type": "item",
+            "cor_x": 0,
+            "cor_y": 2
+        }
+    ]
+}
