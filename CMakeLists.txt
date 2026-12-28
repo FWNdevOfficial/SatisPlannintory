@@ -87,8 +87,6 @@ qt_add_resources(SatisPlannintory "building_data"
         src/items/buildings/data/logistics/splitter.json
         src/items/buildings/data/logistics/merger.json
         src/items/buildings/data/nodes/ore_node.json
-        src/items/buildings/data/nodes/oil_node.json
-        src/items/buildings/data/nodes/ressource_well_extractor_node.json
 )
 
 # Embed every recipe JSON file. CONFIGURE_DEPENDS makes CMake reconfigure
