@@ -124,7 +124,7 @@ void MainWindow::createInterface()
         auto *entry = new QTreeWidgetItem(category, {type.name});
         entry->setData(0, Qt::UserRole, type.id);
 
-        const QString texture = BuildingItem::texturePath(type.id);
+        const QString texture = BuildingItem::texturePath(type.texture.isEmpty() ? type.id : type.texture);
         if (QFile::exists(texture))
             entry->setIcon(0, QIcon(texture));
     }
