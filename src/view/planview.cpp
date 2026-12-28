@@ -453,7 +453,15 @@ void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
         mousePressEvent(event);
         return;
     }
+
     QGraphicsView::mouseDoubleClickEvent(event);
+
+    QGraphicsItem *item = itemAt(event->pos());
+    while (item && !dynamic_cast<BuildingItem *>(item))
+        item = item->parentItem();
+
+    if (item && selectedBuilding())
+        emit showBuildingPropertiesRequested();
 }
 
 void PlanView::keyPressEvent(QKeyEvent *event)
