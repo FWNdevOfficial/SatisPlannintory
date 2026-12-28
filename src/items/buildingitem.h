@@ -37,7 +37,7 @@ public:
         m_label->hide();
         updateLabel();
         m_hoverTimer.setSingleShot(true);
-        connect(&m_hoverTimer, &QTimer::timeout, [this] {
+        QObject::connect(&m_hoverTimer, &QTimer::timeout, [this] {
             if (!m_hovering)
                 return;
             m_hoverVisible = true;
