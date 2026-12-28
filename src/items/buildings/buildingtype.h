@@ -19,6 +19,7 @@ struct BuildingType
     QString id;
     QString name;
     QString category;
+    QString texture; // Optional shared texture resource name
     qreal width = 0;  // meters
     qreal length = 0; // meters
     QColor color;
