@@ -3,6 +3,7 @@
 
 #include "buildingtype.h"
 
+#include <QApplication>
 #include <QBrush>
 #include <QGraphicsRectItem>
 #include <QPainter>
@@ -107,8 +108,12 @@ protected:
             // corner. This keeps fractional-size buildings (such as 2.5 m nodes)
             // centered on the same grid coordinates as regular machines.
             const QPointF center = rect().center();
-            return QPointF(std::round((p.x() + center.x()) / kSnap) * kSnap - center.x(),
-                           std::round((p.y() + center.y()) / kSnap) * kSnap - center.y());
+            // Hold Ctrl to temporarily use a finer 0.5 m placement grid.
+            const qreal snapStep = QApplication::keyboardModifiers().testFlag(Qt::ControlModifier)
+                                       ? 0.5
+                                       : kSnap;
+            return QPointF(std::round((p.x() + center.x()) / snapStep) * snapStep - center.x(),
+                           std::round((p.y() + center.y()) / snapStep) * snapStep - center.y());
         }
         return QGraphicsRectItem::itemChange(change, value);
     }
