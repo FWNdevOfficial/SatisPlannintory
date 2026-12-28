@@ -121,7 +121,15 @@ void MainWindow::createInterface()
         };
         for (const QString &name : categoryNames) {
             categories->addItem(name);
-            pages->addWidget(new QWidget(pages));
+
+            auto *page = new QWidget(pages);
+            if (name == tr("Editor")) {
+                auto *editorLayout = new QVBoxLayout(page);
+                auto *placementGroup = new QGroupBox(tr("Placement"), page);
+                editorLayout->addWidget(placementGroup);
+                editorLayout->addStretch();
+            }
+            pages->addWidget(page);
         }
 
         categories->setFixedWidth(150);
