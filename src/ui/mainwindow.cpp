@@ -431,7 +431,7 @@ void MainWindow::refreshProperties()
             const qreal rate = ingredient.quantity * cyclesPerMinute;
             QString itemName = ingredient.id;
             itemName.replace('_', ' ');
-            lines.append(QStringLiteral("%1: %2 item/min")
+            lines.append(QStringLiteral("%1: %2/min")
                              .arg(itemName, QString::number(rate, 'f', 2)));
         }
         return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("\n"));
