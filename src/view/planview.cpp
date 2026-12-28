@@ -57,12 +57,13 @@ void PlanView::createSelectionActions()
     refresh();
 }
 
-void PlanView::addBuilding(const BuildingType &type, const QPointF &position)
+BuildingItem *PlanView::addBuilding(const BuildingType &type, const QPointF &position)
 {
     auto *item = new BuildingItem(type);
     item->setPos(position);
     scene()->addItem(item);
     updateOverlaps();
+    return item;
 }
 
 BuildingItem *PlanView::selectedBuilding() const
