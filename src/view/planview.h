@@ -26,7 +26,7 @@ class PlanView : public QGraphicsView
 
 public:
     explicit PlanView(QWidget *parent = nullptr);
-    void addBuilding(const BuildingType &type, const QPointF &position);
+    BuildingItem *addBuilding(const BuildingType &type, const QPointF &position);
     void removeSelectedBuildings();
     void rotateSelectedBuildings(int degrees);
     QMenu *rotateMenu() const { return m_rotateMenu; }
