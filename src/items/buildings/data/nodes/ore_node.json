@@ -2,6 +2,7 @@
     "id": "ore_node",
     "name": "Ore node",
     "category": "node",
+    "texture": "node_ore",
     "width": 4,
     "length": 4,
     "color": "#8A8F98",
