@@ -4,7 +4,6 @@
 #include "buildingtype.h"
 
 #include <QBrush>
-#include <QFont>
 #include <QGraphicsRectItem>
 #include <QPainter>
 #include <QPen>
