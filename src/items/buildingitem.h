@@ -20,7 +20,7 @@ public:
         , m_typeId(type.id)
         , m_name(type.name)
         , m_ports(type.ports)
-        , m_texture(texturePath(type.id))
+        , m_texture(texturePath(type.texture.isEmpty() ? type.id : type.texture))
     {
         setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
         applyStateColor();
@@ -55,9 +55,9 @@ public:
         return port.isInput ? -outward : outward;
     }
 
-    static QString texturePath(const QString &typeId)
+    static QString texturePath(const QString &textureId)
     {
-        return QStringLiteral(":/textures/buildings/%1.png").arg(typeId);
+        return QStringLiteral(":/textures/buildings/%1.png").arg(textureId);
     }
 
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
