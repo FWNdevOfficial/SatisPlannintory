@@ -2,6 +2,7 @@
     "id": "fluid_node",
     "name": "Fluid node",
     "category": "node",
+    "texture": "node_fluid",
     "width": 4,
     "length": 4,
     "color": "#8A8F98",
@@ -9,7 +10,7 @@
     "ports": [
         {
             "type": "output",
-            "item_type": "item",
+            "item_type": "fluid",
             "cor_x": 0,
             "cor_y": 2
         }
