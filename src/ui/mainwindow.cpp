@@ -244,7 +244,10 @@ void MainWindow::createInterface()
     if (settings.contains("window/geometry"))
         restoreGeometry(settings.value("window/geometry").toByteArray());
 
+    m_propertiesDock->setFloating(true);
+    m_propertiesDock->resize(360, 520);
     refreshProperties();
+    m_propertiesDock->hide();
 }
 
 void MainWindow::createPropertiesPanel()
