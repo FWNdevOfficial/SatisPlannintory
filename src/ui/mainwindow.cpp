@@ -50,7 +50,7 @@ MainWindow::MainWindow(QWidget *parent)
             [this, view](const QString &typeId, const QPointF &position) {
                 if (const BuildingType *type = m_catalog.find(typeId)) {
                     const QPointF halfSize(type->width / 2, type->length / 2);
-                    view->addBuilding(*type, position - halfSize);
+                    updateBuildingHoverDetails(view->addBuilding(*type, position - halfSize));
                 }
             });
     connect(view->scene(), &QGraphicsScene::selectionChanged,
@@ -340,6 +340,46 @@ void MainWindow::createPropertiesPanel()
     });
 }
 
+void MainWindow::updateBuildingHoverDetails(BuildingItem *building)
+{
+    if (!building)
+        return;
+
+    const QList<RecipeType> recipes = m_recipeCatalog.recipesForMachine(building->typeId());
+    if (building->recipeId().isEmpty() && !recipes.isEmpty())
+        building->setRecipeId(recipes.first().id);
+
+    const RecipeType *recipe = m_recipeCatalog.find(building->recipeId());
+    if (!recipe || recipe->cycleTime <= 0) {
+        building->setHoverDetails(tr("No compatible recipe"));
+        return;
+    }
+
+    const qreal cyclesPerMinute = 60.0 / recipe->cycleTime * (building->clock() / 100.0);
+    const auto formatRates = [cyclesPerMinute](const QList<RecipeIngredient> &ingredients) {
+        QStringList lines;
+        for (const RecipeIngredient &ingredient : ingredients) {
+            QString itemName = ingredient.id;
+            itemName.replace('_', ' ');
+            lines.append(QStringLiteral("%1 × %2 item/min")
+                             .arg(itemName,
+                                  QString::number(ingredient.quantity * cyclesPerMinute, 'f', 2)));
+        }
+        return lines.isEmpty() ? QStringLiteral("-") : lines.join(QStringLiteral("<br>"));
+    };
+
+    const qreal effectiveCycleTime = recipe->cycleTime * 100.0 / building->clock();
+    const QString details = QStringLiteral(
+        "<b>%1</b><br>Clock: %2 % · %3 s<br><br>"
+        "<b>Inputs / min</b><br>%4<br><br><b>Outputs / min</b><br>%5")
+        .arg(recipe->name.toHtmlEscaped(),
+             QString::number(building->clock(), 'g', 6),
+             QString::number(effectiveCycleTime, 'g', 6),
+             formatRates(recipe->inputs),
+             formatRates(recipe->outputs));
+    building->setHoverDetails(details);
+}
+
 void MainWindow::refreshProperties()
 {
     if (!m_view || !m_propertiesDock)
@@ -398,9 +438,8 @@ void MainWindow::refreshProperties()
 
     m_clockSpin->setValue(building->clock());
 
-    // Initialize a machine's recipe to the first compatible recipe if none was chosen.
-    if (building->recipeId().isEmpty() && !recipes.isEmpty())
-        building->setRecipeId(recipes.first().id);
+    // Keep the delayed hover card synchronized with recipe and clock changes.
+    updateBuildingHoverDetails(building);
 
     const RecipeType *recipe = m_recipeCatalog.find(building->recipeId());
     if (!recipe || recipe->cycleTime <= 0) {
