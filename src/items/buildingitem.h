@@ -6,12 +6,9 @@
 #include <QBrush>
 #include <QFont>
 #include <QGraphicsRectItem>
-#include <QGraphicsSceneHoverEvent>
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
-#include <QTimer>
-#include <QToolTip>
 #include <cmath>
 
 class BuildingItem : public QGraphicsRectItem
@@ -27,24 +24,8 @@ public:
         , m_texture(texturePath(type.id))
     {
         setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
-        setAcceptHoverEvents(true);
         applyStateColor();
 
-        m_label = new QGraphicsSimpleTextItem(type.name, this);
-        m_label->setFont(QFont("Arial", 10));
-        m_label->setBrush(Qt::white);
-        m_label->setScale(0.08);
-        m_label->hide();
-        updateLabel();
-        m_hoverTimer.setSingleShot(true);
-        QObject::connect(&m_hoverTimer, &QTimer::timeout, [this] {
-            if (!m_hovering)
-                return;
-            m_hoverVisible = true;
-            m_label->show();
-            if (!m_hoverDetails.isEmpty())
-                QToolTip::showText(m_hoverScreenPos, m_hoverDetails);
-        });
     }
 
     QString typeId() const { return m_typeId; }
@@ -56,13 +37,6 @@ public:
 
     qreal clock() const { return m_clock; }
     void setClock(qreal percent) { m_clock = qBound<qreal>(0.1, percent, 250.0); }
-
-    void setHoverDetails(const QString &details)
-    {
-        m_hoverDetails = details;
-        if (m_hovering && m_hoverVisible && !m_hoverDetails.isEmpty())
-            QToolTip::showText(m_hoverScreenPos, m_hoverDetails);
-    }
 
     // Position of a port on the plan, follows moves and rotations
     QPointF portPosition(const BuildingPort &port) const
@@ -115,7 +89,6 @@ public:
                                + QPointF(snap((before.width() - after.width()) / 2),
                                          snap((before.height() - after.height()) / 2));
         setPos(pos() + target - after.topLeft());
-        updateLabel();
     }
 
     void setOverlapping(bool overlapping)
@@ -127,33 +100,6 @@ public:
     }
 
 protected:
-    void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override
-    {
-        m_hovering = true;
-        m_hoverVisible = false;
-        m_hoverScreenPos = event->screenPos();
-        m_label->hide();
-        QToolTip::hideText();
-        m_hoverTimer.start(2000);
-        QGraphicsRectItem::hoverEnterEvent(event);
-    }
-
-    void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override
-    {
-        m_hoverScreenPos = event->screenPos();
-        QGraphicsRectItem::hoverMoveEvent(event);
-    }
-
-    void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override
-    {
-        m_hovering = false;
-        m_hoverVisible = false;
-        m_hoverTimer.stop();
-        m_label->hide();
-        QToolTip::hideText();
-        QGraphicsRectItem::hoverLeaveEvent(event);
-    }
-
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override
     {
         if (change == ItemPositionChange) {
@@ -165,12 +111,6 @@ protected:
     }
 
 private:
-    void updateLabel()
-    {
-        m_label->setRotation(-rotation());
-        m_label->setPos(mapFromScene(footprint().topLeft() + QPointF(0.5, 0.5)));
-    }
-
     void applyStateColor()
     {
         QColor color = m_overlapping ? QColor(220, 60, 60) : QColor(60, 140, 230);
@@ -192,12 +132,6 @@ private:
     qreal m_clock = 100.0;
     QList<BuildingPort> m_ports;
     QPixmap m_texture;
-    QGraphicsSimpleTextItem *m_label = nullptr;
-    QTimer m_hoverTimer;
-    QPoint m_hoverScreenPos;
-    QString m_hoverDetails;
-    bool m_hovering = false;
-    bool m_hoverVisible = false;
     bool m_overlapping = false;
 };
 
