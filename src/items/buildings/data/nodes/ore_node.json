@@ -3,8 +3,8 @@
     "name": "Ore node",
     "category": "node",
     "texture": "node_ore",
-    "width": 4,
-    "length": 4,
+    "width": 2.5,
+    "length": 2.5,
     "color": "#8A8F98",
     "default_raw": "normal",
     "ports": [
@@ -12,7 +12,7 @@
             "type": "output",
             "item_type": "item",
             "cor_x": 0,
-            "cor_y": 2
+            "cor_y": 1.25
         }
     ]
 }
