@@ -103,8 +103,12 @@ protected:
     {
         if (change == ItemPositionChange) {
             const QPointF p = value.toPointF();
-            return QPointF(std::round(p.x() / kSnap) * kSnap,
-                           std::round(p.y() / kSnap) * kSnap);
+            // Snap the building center to the meter grid, not its top-left
+            // corner. This keeps fractional-size buildings (such as 2.5 m nodes)
+            // centered on the same grid coordinates as regular machines.
+            const QPointF center = rect().center();
+            return QPointF(std::round((p.x() + center.x()) / kSnap) * kSnap - center.x(),
+                           std::round((p.y() + center.y()) / kSnap) * kSnap - center.y());
         }
         return QGraphicsRectItem::itemChange(change, value);
     }
