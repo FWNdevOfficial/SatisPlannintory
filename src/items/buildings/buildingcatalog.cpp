@@ -38,6 +38,7 @@ void BuildingCatalog::loadFile(const QString &path)
     type.texture = object.value("texture").toString();
     type.nominalPower = object.value("nominal_power").toDouble(0.0);
     type.tier = object.value("tier").toString("mk1");
+    type.extractorType = object.value("extractor_type").toString("water_extractor");
     type.purity = object.value("purity").toString(object.value("default_raw").toString("normal"));
     type.width = object.value("width").toDouble();
     type.length = object.value("length").toDouble();
