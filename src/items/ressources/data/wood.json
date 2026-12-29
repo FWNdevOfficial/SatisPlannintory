@@ -1,0 +1,6 @@
+{
+    "id": "wood",
+    "name": "Wood",
+    "stack_size": 200,
+    "item_type": "item"
+}
