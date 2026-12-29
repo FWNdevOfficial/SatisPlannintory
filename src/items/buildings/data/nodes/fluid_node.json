@@ -6,9 +6,8 @@
     "width": 2.5,
     "length": 2.5,
     "color": "#8A8F98",
-    "tier": "mk1",
-    "purity": "normal",
-    "nominal_power": 0,
+    "extractor_type": "water_extractor",
+    "nominal_power": 20,
     "ports": [
         {
             "type": "output",
