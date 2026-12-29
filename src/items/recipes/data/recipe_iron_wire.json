@@ -1,0 +1,20 @@
+{
+    "id": "recipe_iron_wire",
+    "name": "Iron wire",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 24,
+    "inputs": [
+        {
+            "id": "iron_ingot",
+            "quantity": 5
+        }
+    ],
+    "outputs": [
+        {
+            "id": "wire",
+            "quantity": 9
+        }
+    ]
+}
