@@ -1,0 +1,13 @@
+{
+    "id": "recipe_water_we",
+    "name": "Water",
+    "machines": ["fluid_node"],
+    "cycle_time": 0.5,
+    "inputs": [],
+    "outputs": [
+        {
+            "id": "water",
+            "quantity": 1
+        }
+    ]
+}
