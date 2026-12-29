@@ -17,6 +17,9 @@ qt_add_executable(SatisPlannintory
     src/view/planview.cpp
     src/view/planview.h
 
+    src/simulation/simulationclock.cpp
+    src/simulation/simulationclock.h
+
     src/items/buildingitem.h
     src/items/beltitem.h
     src/items/buildings/buildingtype.h
@@ -50,6 +53,7 @@ target_include_directories(SatisPlannintory
     PRIVATE
         src/ui
         src/view
+        src/simulation
         src/items
         src/items/buildings
         src/items/recipes

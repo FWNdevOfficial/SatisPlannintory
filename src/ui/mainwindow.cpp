@@ -3,6 +3,7 @@
 #include "planview.h"
 #include "buildingitem.h"
 #include "catalogtree.h"
+#include "simulationclock.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -21,8 +22,10 @@
 #include <QListWidget>
 #include <QMap>
 #include <QMenuBar>
+#include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QSpinBox>
 #include <QStatusBar>
 #include <QStackedWidget>
 #include <QStringList>
@@ -684,8 +687,10 @@ void MainWindow::runSimulation()
 {
     // Errors block the simulation: show them in the verification window
     if (!m_view->verify().isEmpty()) {
-        if (m_simulationDialog)
+        if (m_simulationDialog) {
+            m_simulationClock->pause();
             m_simulationDialog->hide();
+        }
         runVerification();
         return;
     }
@@ -694,16 +699,97 @@ void MainWindow::runSimulation()
     if (m_verifyDialog)
         m_verifyDialog->hide();
 
-    if (!m_simulationDialog) {
-        m_simulationDialog = new QDialog(this);
-        m_simulationDialog->setWindowTitle(tr("Simulation Controller"));
-        m_simulationDialog->resize(400, 200);
-    }
+    if (!m_simulationDialog)
+        createSimulationDialog();
 
     // Non modal, the plan stays usable while the window is open
     m_simulationDialog->show();
     m_simulationDialog->raise();
     m_simulationDialog->activateWindow();
+}
+
+void MainWindow::createSimulationDialog()
+{
+    m_simulationDialog = new QDialog(this);
+    m_simulationDialog->setWindowTitle(tr("Simulation Controller"));
+    m_simulationDialog->resize(400, 200);
+    m_simulationClock = new SimulationClock(this);
+
+    auto *group = new QGroupBox(tr("Controller"), m_simulationDialog);
+
+    auto *speed = new QSpinBox(group);
+    speed->setRange(SimulationClock::kMinTickSpeed, SimulationClock::kMaxTickSpeed);
+    speed->setValue(m_simulationClock->tickSpeed());
+    speed->setSuffix(tr(" ticks/s"));
+    speed->setKeyboardTracking(false); // apply once the number is fully typed
+    auto *form = new QFormLayout;
+    form->addRow(tr("Tick speed"), speed);
+
+    const auto makeButton = [group](const QString &text) {
+        auto *button = new QPushButton(text, group);
+        button->setAutoDefault(false); // Enter in the speed field must not click it
+        return button;
+    };
+    QPushButton *pauseButton = makeButton(tr("Pause"));
+    QPushButton *startButton = makeButton(tr("Start"));
+    QPushButton *backwardButton = makeButton(tr("Backward one tick"));
+    QPushButton *forwardButton = makeButton(tr("Forward one tick"));
+
+    auto *playRow = new QHBoxLayout;
+    playRow->addWidget(pauseButton);
+    playRow->addWidget(startButton);
+    auto *stepRow = new QHBoxLayout;
+    stepRow->addWidget(backwardButton);
+    stepRow->addWidget(forwardButton);
+
+    auto *status = new QLabel(group);
+
+    auto *groupLayout = new QVBoxLayout(group);
+    groupLayout->addLayout(form);
+    groupLayout->addLayout(playRow);
+    groupLayout->addLayout(stepRow);
+    groupLayout->addWidget(status);
+
+    auto *layout = new QVBoxLayout(m_simulationDialog);
+    layout->addWidget(group);
+    layout->addStretch();
+
+    SimulationClock *clock = m_simulationClock;
+    connect(speed, &QSpinBox::valueChanged, clock, &SimulationClock::setTickSpeed);
+    connect(startButton, &QPushButton::clicked, clock, [clock] {
+        if (clock->state() == SimulationClock::State::Stopped)
+            clock->start();
+        else
+            clock->stop();
+    });
+    connect(pauseButton, &QPushButton::clicked, clock, [clock] {
+        if (clock->state() == SimulationClock::State::Paused)
+            clock->resume();
+        else
+            clock->pause();
+    });
+    connect(forwardButton, &QPushButton::clicked, clock, &SimulationClock::stepForward);
+    connect(backwardButton, &QPushButton::clicked, clock, &SimulationClock::stepBackward);
+
+    // Keeps the labels and the enabled buttons in line with the clock
+    const auto refresh = [this, clock, pauseButton, startButton, backwardButton,
+                          forwardButton, status] {
+        const bool stopped = clock->state() == SimulationClock::State::Stopped;
+        const bool paused = clock->state() == SimulationClock::State::Paused;
+        startButton->setText(stopped ? tr("Start") : tr("Stop"));
+        pauseButton->setText(paused ? tr("Resume") : tr("Pause"));
+        pauseButton->setEnabled(!stopped);
+        forwardButton->setEnabled(paused);
+        backwardButton->setEnabled(paused && clock->tick() > 0);
+        status->setText(tr("Tick: %1    Game time: %2 s")
+                            .arg(clock->tick())
+                            .arg(clock->gameSeconds(), 0, 'f', 2));
+    };
+    connect(clock, &SimulationClock::changed, m_simulationDialog, refresh);
+    refresh();
+
+    // Closing the window must not leave the simulation running unseen
+    connect(m_simulationDialog, &QDialog::finished, clock, &SimulationClock::pause);
 }
 
 void MainWindow::runVerification()

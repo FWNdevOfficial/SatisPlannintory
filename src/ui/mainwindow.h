@@ -15,6 +15,7 @@ class QLabel;
 class QListWidget;
 class QDockWidget;
 class QGroupBox;
+class SimulationClock;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -40,6 +41,7 @@ private:
     void runVerification();
     // Verifies the plan first, then opens the controller if it is clean
     void runSimulation();
+    void createSimulationDialog();
 
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
@@ -68,6 +70,7 @@ private:
     QList<PlanIssue> m_issues;
 
     QDialog *m_simulationDialog = nullptr;
+    SimulationClock *m_simulationClock = nullptr;
 };
 
 #endif // MAINWINDOW_H
