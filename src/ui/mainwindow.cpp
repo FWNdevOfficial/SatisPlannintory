@@ -623,7 +623,11 @@ void MainWindow::refreshProperties()
                                   * defaultMiningSpeed;
         m_recipeInputsLabel->setText("-");
         m_recipeOutputsLabel->setText("-");
-        m_clockTimeLabel->setText("-");
+        const qreal extractionCycleTime = miningSpeed > 0.0 ? 60.0 / miningSpeed : 0.0;
+        m_clockTimeLabel->setText(
+            extractionCycleTime > 0.0
+                ? QStringLiteral("%1 s").arg(QString::number(extractionCycleTime, 'g', 6))
+                : QStringLiteral("-"));
         m_throughputInputsLabel->setText("-");
         m_throughputOutputsLabel->setText(
             QStringLiteral("%1/min").arg(QString::number(miningSpeed, 'f', 2)));
