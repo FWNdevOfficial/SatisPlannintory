@@ -1,0 +1,20 @@
+{
+    "id": "recipe_cable_base",
+    "name": "Cable",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 2,
+    "inputs": [
+        {
+            "id": "wire",
+            "quantity": 2
+        }
+    ],
+    "outputs": [
+        {
+            "id": "cable",
+            "quantity": 1
+        }
+    ]
+}
