@@ -13,6 +13,7 @@ public:
     qint64 tick() const { return m_tick; }
     int nodeCount() const { return m_nodes.size(); }
 
+    void clear();
     bool addResourceNode(const SimulationNodeConfig &config);
     bool containsNode(const QString &id) const;
     const SimulationNode *node(const QString &id) const;

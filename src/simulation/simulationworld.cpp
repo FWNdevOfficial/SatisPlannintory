@@ -1,5 +1,12 @@
 #include "simulationworld.h"
 
+void SimulationWorld::clear()
+{
+    m_nodes.clear();
+    m_history.clear();
+    m_tick = 0;
+}
+
 bool SimulationWorld::addResourceNode(const SimulationNodeConfig &config)
 {
     if (config.id.isEmpty() || config.itemId.isEmpty() || m_nodes.contains(config.id))

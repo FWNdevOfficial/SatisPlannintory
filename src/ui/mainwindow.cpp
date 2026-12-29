@@ -4,6 +4,7 @@
 #include "buildingitem.h"
 #include "catalogtree.h"
 #include "simulationclock.h"
+#include "simulationadapter.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -762,11 +763,13 @@ void MainWindow::createSimulationDialog()
 
     SimulationClock *clock = m_simulationClock;
     connect(speed, &QSpinBox::valueChanged, clock, &SimulationClock::setTickSpeed);
-    connect(startButton, &QPushButton::clicked, clock, [clock] {
-        if (clock->state() == SimulationClock::State::Stopped)
+    connect(startButton, &QPushButton::clicked, this, [this, clock] {
+        if (clock->state() == SimulationClock::State::Stopped) {
+            rebuildSimulationWorld();
             clock->start();
-        else
+        } else {
             clock->stop();
+        }
     });
     connect(pauseButton, &QPushButton::clicked, clock, [clock] {
         if (clock->state() == SimulationClock::State::Paused)
@@ -787,12 +790,14 @@ void MainWindow::createSimulationDialog()
         pauseButton->setEnabled(!stopped);
         forwardButton->setEnabled(paused);
         backwardButton->setEnabled(paused && clock->tick() > 0);
-        status->setText(tr("Tick: %1    Game time: %2 s")
+        status->setText(tr("Tick: %1    Game time: %2 s    Nodes: %3")
                             .arg(clock->tick())
-                            .arg(clock->gameSeconds(), 0, 'f', 2));
+                            .arg(clock->gameSeconds(), 0, 'f', 2)
+                            .arg(m_simulationWorld.nodeCount()));
     };
     connect(clock, &SimulationClock::changed, m_simulationDialog, refresh);
     connect(clock, &SimulationClock::changed, this, [this, clock] {
+        syncSimulationWorld();
         const bool editingEnabled = clock->state() == SimulationClock::State::Stopped;
         m_view->setEditingEnabled(editingEnabled);
         if (m_catalogDock) m_catalogDock->setEnabled(editingEnabled);
@@ -802,6 +807,37 @@ void MainWindow::createSimulationDialog()
 
     // Closing the window must not leave the simulation running unseen
     connect(m_simulationDialog, &QDialog::finished, clock, &SimulationClock::pause);
+}
+
+void MainWindow::rebuildSimulationWorld()
+{
+    QList<BuildingItem *> buildings;
+    for (QGraphicsItem *item : m_view->scene()->items()) {
+        if (auto *building = dynamic_cast<BuildingItem *>(item))
+            buildings.append(building);
+    }
+
+    m_simulationWorld.clear();
+    const QList<SimulationNodeConfig> configs =
+        SimulationAdapter::createNodes(buildings, m_recipeCatalog, m_itemCatalog);
+    for (const SimulationNodeConfig &config : configs)
+        m_simulationWorld.addResourceNode(config);
+}
+
+void MainWindow::syncSimulationWorld()
+{
+    if (!m_simulationClock)
+        return;
+
+    if (m_simulationClock->state() == SimulationClock::State::Stopped) {
+        m_simulationWorld.reset();
+        return;
+    }
+
+    while (m_simulationWorld.tick() < m_simulationClock->tick())
+        m_simulationWorld.stepForward();
+    while (m_simulationWorld.tick() > m_simulationClock->tick())
+        m_simulationWorld.stepBackward();
 }
 
 void MainWindow::runVerification()

@@ -5,6 +5,7 @@
 #include "itemcatalog.h"
 #include "recipecatalog.h"
 #include "planview.h"
+#include "simulationworld.h"
 
 #include <QMainWindow>
 
@@ -43,6 +44,8 @@ private:
     // Verifies the plan first, then opens the controller if it is clean
     void runSimulation();
     void createSimulationDialog();
+    void rebuildSimulationWorld();
+    void syncSimulationWorld();
 
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
@@ -74,6 +77,7 @@ private:
 
     QDialog *m_simulationDialog = nullptr;
     SimulationClock *m_simulationClock = nullptr;
+    SimulationWorld m_simulationWorld;
 };
 
 #endif // MAINWINDOW_H

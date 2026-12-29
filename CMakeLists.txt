@@ -24,6 +24,8 @@ qt_add_executable(SatisPlannintory
     src/simulation/simulationnode.h
     src/simulation/simulationworld.cpp
     src/simulation/simulationworld.h
+    src/simulation/simulationadapter.cpp
+    src/simulation/simulationadapter.h
 
     src/items/buildingitem.h
     src/items/beltitem.h
