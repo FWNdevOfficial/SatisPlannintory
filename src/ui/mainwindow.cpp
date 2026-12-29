@@ -818,10 +818,10 @@ void MainWindow::rebuildSimulationWorld()
     }
 
     m_simulationWorld.clear();
-    const QList<SimulationNodeConfig> configs =
-        SimulationAdapter::createNodes(buildings, m_recipeCatalog, m_itemCatalog);
-    for (const SimulationNodeConfig &config : configs)
-        m_simulationWorld.addResourceNode(config);
+    const QList<SimulationMachineConfig> machines =
+        SimulationAdapter::createMachines(buildings, m_recipeCatalog, m_itemCatalog);
+    for (const SimulationMachineConfig &config : machines)
+        m_simulationWorld.addMachine(config);
 }
 
 void MainWindow::syncSimulationWorld()

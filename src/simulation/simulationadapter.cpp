@@ -6,19 +6,19 @@
 
 #include <QtMath>
 
-QList<SimulationNodeConfig> SimulationAdapter::createNodes(
+QList<SimulationMachineConfig> SimulationAdapter::createMachines(
     const QList<BuildingItem *> &buildings,
     const RecipeCatalog &recipes,
     const ItemCatalog &items)
 {
-    QList<SimulationNodeConfig> nodes;
+    QList<SimulationMachineConfig> machines;
 
     for (const BuildingItem *building : buildings) {
         if (!building || building->typeId() == "ore_node")
-            continue; // Ore nodes do not yet expose the resource they contain.
+            continue;
 
         const RecipeType *recipe = recipes.find(building->recipeId());
-        if (!recipe || recipe->cycleTime <= 0.0)
+        if (!recipe || recipe->cycleTime <= 0.0 || recipe->outputs.isEmpty())
             continue;
 
         qreal purityModifier = 1.0;
@@ -30,27 +30,44 @@ QList<SimulationNodeConfig> SimulationAdapter::createNodes(
                 purityModifier = 2.0;
         }
 
-        const qreal baseCyclesPerMinute = 60.0 / recipe->cycleTime * purityModifier;
         const QString buildingId = QStringLiteral("%1@%2,%3")
             .arg(building->typeId())
             .arg(building->pos().x(), 0, 'f', 3)
             .arg(building->pos().y(), 0, 'f', 3);
 
-        for (qsizetype outputIndex = 0; outputIndex < recipe->outputs.size(); ++outputIndex) {
-            const RecipeIngredient &output = recipe->outputs.at(outputIndex);
+        SimulationMachineConfig config;
+        config.id = buildingId;
+        config.clockPercent = qMax(0, qRound(building->clock()));
+        config.cycleDurationHundredthsOfTick = qMax<qint64>(
+            1, qRound64(recipe->cycleTime * 60.0 * 100.0
+                        / qMax<qreal>(0.01, purityModifier)));
+
+        for (const RecipeIngredient &input : recipe->inputs) {
+            const ItemType *item = items.find(input.id);
+            if (!item)
+                continue;
+            SimulationMachineIngredient ingredient;
+            ingredient.itemId = input.id;
+            ingredient.quantity = qMax(1, qRound(input.quantity));
+            ingredient.stackSize = qMax(1, item->stackSize);
+            config.inputs.append(ingredient);
+        }
+
+        for (const RecipeIngredient &output : recipe->outputs) {
             const ItemType *item = items.find(output.id);
             if (!item)
                 continue;
-
-            SimulationNodeConfig config;
-            config.id = QStringLiteral("%1/out%2").arg(buildingId).arg(outputIndex);
-            config.itemId = output.id;
-            config.itemsPerMinute = qMax<qreal>(0.0, output.quantity * baseCyclesPerMinute);
-            config.stackSize = qMax(1, item->stackSize);
-            config.clockPercent = qMax(0, qRound(building->clock()));
-            nodes.append(config);
+            SimulationMachineIngredient ingredient;
+            ingredient.itemId = output.id;
+            ingredient.quantity = qMax(1, qRound(output.quantity));
+            ingredient.stackSize = qMax(1, item->stackSize);
+            config.outputs.append(ingredient);
         }
+
+        if (config.outputs.isEmpty())
+            continue;
+        machines.append(config);
     }
 
-    return nodes;
+    return machines;
 }

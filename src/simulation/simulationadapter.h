@@ -9,11 +9,10 @@ class BuildingItem;
 class ItemCatalog;
 class RecipeCatalog;
 
-// Converts the current plan's configured production buildings into output nodes.
 class SimulationAdapter
 {
 public:
-    static QList<SimulationNodeConfig> createNodes(
+    static QList<SimulationMachineConfig> createMachines(
         const QList<BuildingItem *> &buildings,
         const RecipeCatalog &recipes,
         const ItemCatalog &items);
