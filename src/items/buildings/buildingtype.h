@@ -20,6 +20,9 @@ struct BuildingType
     QString name;
     QString category;
     QString texture; // Optional shared texture resource name
+    qreal nominalPower = 0.0; // MW at 100% clock speed
+    QString tier = "mk1";
+    QString purity = "normal";
     qreal width = 0;  // meters
     qreal length = 0; // meters
     QColor color;
