@@ -21,6 +21,9 @@ public:
         : QGraphicsRectItem(0, 0, type.width, type.length)
         , m_typeId(type.id)
         , m_name(type.name)
+        , m_nominalPower(type.nominalPower)
+        , m_tier(type.tier)
+        , m_purity(type.purity)
         , m_ports(type.ports)
         , m_texture(texturePath(type.texture.isEmpty() ? type.id : type.texture))
     {
@@ -31,6 +34,12 @@ public:
 
     QString typeId() const { return m_typeId; }
     QString name() const { return m_name; }
+    qreal nominalPower() const { return m_nominalPower; }
+    qreal powerUsage() const { return m_nominalPower * std::pow(m_clock / 100.0, 1.321928); }
+    QString tier() const { return m_tier; }
+    void setTier(const QString &tier) { m_tier = tier; }
+    QString purity() const { return m_purity; }
+    void setPurity(const QString &purity) { m_purity = purity; }
     const QList<BuildingPort> &ports() const { return m_ports; }
 
     QString recipeId() const { return m_recipeId; }
@@ -139,6 +148,9 @@ private:
 
     QString m_typeId;
     QString m_name;
+    qreal m_nominalPower = 0.0;
+    QString m_tier = "mk1";
+    QString m_purity = "normal";
     QString m_recipeId;
     qreal m_clock = 100.0;
     QList<BuildingPort> m_ports;
