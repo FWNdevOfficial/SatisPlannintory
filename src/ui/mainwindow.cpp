@@ -126,6 +126,27 @@ void MainWindow::createInterface()
             if (name == tr("Editor")) {
                 auto *editorLayout = new QVBoxLayout(page);
                 auto *placementGroup = new QGroupBox(tr("Placement"), page);
+                auto *placementForm = new QFormLayout(placementGroup);
+                auto *nudgeSizeCombo = new QComboBox(placementGroup);
+                nudgeSizeCombo->addItem(tr("1 m"), 1.0);
+                nudgeSizeCombo->addItem(tr("0.5 m"), 0.5);
+
+                QSettings settings("FWNdevOfficial", "SatisPlannintory");
+                const qreal savedNudgeSize = settings.value("editor/placement/nudgeSize", 1.0).toDouble();
+                nudgeSizeCombo->setCurrentIndex(
+                    qFuzzyCompare(savedNudgeSize, 0.5) ? 1 : 0);
+                placementForm->addRow(tr("Nudge size"), nudgeSizeCombo);
+
+                connect(nudgeSizeCombo, qOverload<int>(&QComboBox::currentIndexChanged),
+                        dialog, [nudgeSizeCombo](int index) {
+                            if (index < 0)
+                                return;
+                            QSettings settings("FWNdevOfficial", "SatisPlannintory");
+                            settings.setValue("editor/placement/nudgeSize",
+                                              nudgeSizeCombo->currentData().toDouble());
+                            settings.sync();
+                        });
+
                 editorLayout->addWidget(placementGroup);
                 editorLayout->addStretch();
             }
