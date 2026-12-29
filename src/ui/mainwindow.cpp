@@ -641,8 +641,17 @@ void MainWindow::refreshProperties()
     };
     const auto formatThroughput = [recipe, building](const QList<RecipeIngredient> &ingredients) {
         QStringList lines;
+        qreal purityModifier = 1.0;
+        if (building->typeId() == "fluid_node"
+            && building->extractorType() == "resource_well_extractor") {
+            if (building->purity() == "impure")
+                purityModifier = 0.5;
+            else if (building->purity() == "pure")
+                purityModifier = 2.0;
+        }
         const qreal cyclesPerMinute = 60.0 / recipe->cycleTime
-                                      * (building->clock() / 100.0);
+                                      * (building->clock() / 100.0)
+                                      * purityModifier;
         for (const RecipeIngredient &ingredient : ingredients) {
             const qreal rate = ingredient.quantity * cyclesPerMinute;
             QString itemName = ingredient.id;
