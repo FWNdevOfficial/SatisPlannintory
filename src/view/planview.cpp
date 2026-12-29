@@ -12,6 +12,7 @@
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QScrollBar>
+#include <QSet>
 #include <QWheelEvent>
 #include <cmath>
 
@@ -269,9 +270,20 @@ void PlanView::rotateSelectedBuildings(int degrees)
 void PlanView::removeSelectedBuildings()
 {
     const QList<QGraphicsItem *> selected = scene()->selectedItems();
+    QSet<BuildingItem *> buildingsToDelete;
+    for (QGraphicsItem *item : selected)
+        if (auto *building = dynamic_cast<BuildingItem *>(item))
+            buildingsToDelete.insert(building);
+
+    for (QGraphicsItem *item : scene()->items()) {
+        auto *belt = dynamic_cast<BeltItem *>(item);
+        if (belt && (buildingsToDelete.contains(belt->startBuilding())
+                     || buildingsToDelete.contains(belt->endBuilding())))
+            delete belt;
+    }
     for (QGraphicsItem *item : selected) {
         if (dynamic_cast<BuildingItem *>(item) || dynamic_cast<BeltItem *>(item))
-            delete item; // also removes it from the scene, with its label
+            delete item;
     }
     updateOverlaps();
     emit buildingPropertiesChanged();
@@ -316,6 +328,12 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
         if (isInsideBuilding(target.position))
             return;
         m_previewBelt = new BeltItem(target, m_drawingPipe ? m_pipeTier : m_beltTier, m_drawingPipe);
+        for (QGraphicsItem *item : scene()->items()) {
+            auto *building = dynamic_cast<BuildingItem *>(item);
+            if (!building) continue;
+            const int index = matchingPortIndex(building, target.position);
+            if (index >= 0) { m_previewBelt->attachStart(building, index); break; }
+        }
         scene()->addItem(m_previewBelt);
         return;
     }
@@ -327,6 +345,12 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
            }))
         return;
 
+    for (QGraphicsItem *item : scene()->items()) {
+        auto *building = dynamic_cast<BuildingItem *>(item);
+        if (!building) continue;
+        const int index = matchingPortIndex(building, target.position);
+        if (index >= 0) { m_previewBelt->attachEnd(building, index); break; }
+    }
     m_previewBelt->setState(BeltItem::State::Placed);
     m_previewBelt = nullptr;
 }
@@ -577,6 +601,47 @@ void PlanView::showIssue(const PlanIssue &issue)
         centerOn(bounds.center());
 }
 
+int PlanView::matchingPortIndex(const BuildingItem *building, const QPointF &position)
+{
+    if (!building) return -1;
+    const auto &ports = building->ports();
+    for (int i = 0; i < ports.size(); ++i)
+        if (BeltItem::samePoint(building->portPosition(ports[i]), position))
+            return i;
+    return -1;
+}
+
+void PlanView::updateAttachedBelts()
+{
+    const QList<QGraphicsItem *> all = scene()->items();
+    for (QGraphicsItem *item : all) {
+        auto *belt = dynamic_cast<BeltItem *>(item);
+        if (!belt || belt == m_previewBelt) continue;
+        BeltConnector start = belt->start();
+        BeltConnector end = belt->end();
+        if (belt->startBuilding()) {
+            const auto *building = belt->startBuilding();
+            if (belt->startPort() >= 0 && belt->startPort() < building->ports().size()) {
+                const auto &port = building->ports()[belt->startPort()];
+                start = {building->portPosition(port), building->portDirection(port)};
+                belt->setStartConnector(start);
+            }
+        }
+        if (belt->endBuilding()) {
+            const auto *building = belt->endBuilding();
+            if (belt->endPort() >= 0 && belt->endPort() < building->ports().size()) {
+                const auto &port = building->ports()[belt->endPort()];
+                end = {building->portPosition(port), building->portDirection(port)};
+            }
+        }
+        const bool valid = !BeltItem::samePoint(start.position, end.position)
+            && belt->routeTo(end, [this, belt](const QPainterPath &line) {
+                   return isPathClear(line, belt);
+               });
+        belt->setOverlapping(!valid);
+    }
+}
+
 void PlanView::updateOverlaps()
 {
     const QList<QGraphicsItem *> all = scene()->items();
@@ -609,4 +674,7 @@ void PlanView::updateOverlaps()
         if (belt && belt != m_previewBelt)
             belt->setOverlapping(!isPathClear(belt->path(), belt));
     }
+
+    // Re-apply attachment validity after generic overlap checks.
+    updateAttachedBelts();
 }

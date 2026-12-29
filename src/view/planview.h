@@ -68,6 +68,8 @@ protected:
 
 private:
     void updateOverlaps();
+    void updateAttachedBelts();
+    static int matchingPortIndex(const BuildingItem *building, const QPointF &position);
     void createSelectionActions();
     void placeBeltPoint(const QPointF &cursor);
     void updateBeltPreview(const QPointF &cursor);

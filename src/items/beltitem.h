@@ -16,6 +16,8 @@ struct BeltConnector
     QPointF direction; // travel direction (unit, along an axis), null when free
 };
 
+class BuildingItem;
+
 // Conveyor belt made of straight parts and rounded turns
 class BeltItem : public QGraphicsPathItem
 {
@@ -48,6 +50,17 @@ public:
     int capacity() const { return m_pipe ? pipeCapacityForTier(m_tier) : capacityForTier(m_tier); }
     BeltConnector start() const { return m_start; }
     BeltConnector end() const { return m_end; }
+
+    void attachStart(BuildingItem *building, int portIndex)
+    { m_startBuilding = building; m_startPort = portIndex; }
+    void attachEnd(BuildingItem *building, int portIndex)
+    { m_endBuilding = building; m_endPort = portIndex; }
+    BuildingItem *startBuilding() const { return m_startBuilding; }
+    BuildingItem *endBuilding() const { return m_endBuilding; }
+    int startPort() const { return m_startPort; }
+    int endPort() const { return m_endPort; }
+    void setStartConnector(const BeltConnector &start)
+    { m_start = start; m_freeStart = start.direction.isNull(); }
 
     // Tolerant comparison, rotated ports may carry rounding noise
     static bool samePoint(const QPointF &a, const QPointF &b)
@@ -274,7 +287,11 @@ private:
     BeltConnector m_end;
     int m_tier = 1;
     bool m_pipe = false;
-    const bool m_freeStart = m_start.direction.isNull(); // no imposed direction
+    bool m_freeStart = m_start.direction.isNull(); // no imposed direction
+    BuildingItem *m_startBuilding = nullptr;
+    BuildingItem *m_endBuilding = nullptr;
+    int m_startPort = -1;
+    int m_endPort = -1;
 };
 
 #endif // BELTITEM_H
