@@ -30,15 +30,9 @@ qt_add_executable(SatisPlannintory
     src/items/recipes/recipecatalog.h
     src/items/recipes/recipecatalog.cpp
 
-     #-{recipes}----------------------------------------
-    src/items/ressources/data/copper_ingot.json
-    src/items/ressources/data/copper_ore.json
-    src/items/ressources/data/screws.json
-    src/items/ressources/data/reinforced_iron_plate.json
-    src/items/ressources/data/modular_frame.json
-    src/items/ressources/data/iron_rod.json
-    src/items/ressources/data/water.json
-     #-{recipes}----------------------------------------
+    src/items/ressources/itemtype.h
+    src/items/ressources/itemcatalog.h
+    src/items/ressources/itemcatalog.cpp
     src/items/recipes/data/recipe_copper_ingot_base.json
     src/items/recipes/data/recipe_iron_rod_base.json
     src/items/recipes/data/recipe_screws_base.json
@@ -57,6 +51,7 @@ target_include_directories(SatisPlannintory
         src/items
         src/items/buildings
         src/items/recipes
+        src/items/ressources
 )
 
 qt_add_translations(
@@ -105,6 +100,16 @@ qt_add_resources(SatisPlannintory "recipe_data"
     PREFIX "/recipes"
     BASE src/items/recipes/data
     FILES ${RECIPE_DATA_FILES}
+)
+
+# Embed every item JSON file, same principle as the recipes
+file(GLOB_RECURSE ITEM_DATA_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/items/ressources/data/*.json"
+)
+qt_add_resources(SatisPlannintory "item_data"
+    PREFIX "/items"
+    BASE src/items/ressources/data
+    FILES ${ITEM_DATA_FILES}
 )
 
 # Toolbar icons, available at runtime under ":/icons/"
