@@ -1,0 +1,20 @@
+{
+    "id": "recipe_cast_screws",
+    "name": "Cast screws",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 24,
+    "inputs": [
+        {
+            "id": "iron_ingot",
+            "quantity": 5
+        }
+    ],
+    "outputs": [
+        {
+            "id": "screws",
+            "quantity": 20
+        }
+    ]
+}
