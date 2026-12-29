@@ -591,7 +591,7 @@ void MainWindow::refreshProperties()
                                        .arg(QString::number(building->powerUsage(), 'f', 3)));
     }
 
-    const bool isResourceNode = building->typeId().endsWith("_node");
+    const bool isResourceNode = building->typeId() == "ore_node";
     if (isResourceNode) {
         qreal defaultMiningSpeed = 60.0;
         if (building->tier() == "mk2")
