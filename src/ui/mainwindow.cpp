@@ -180,6 +180,7 @@ void MainWindow::createInterface()
     menuBar()->addMenu(tr("Help"));
 
     auto *dock = new QDockWidget(tr("Catalog"), this);
+    m_catalogDock = dock;
     dock->setObjectName("catalogDock");
     auto *panel = new QWidget(dock);
     auto *search = new QLineEdit(panel);
@@ -787,6 +788,12 @@ void MainWindow::createSimulationDialog()
                             .arg(clock->gameSeconds(), 0, 'f', 2));
     };
     connect(clock, &SimulationClock::changed, m_simulationDialog, refresh);
+    connect(clock, &SimulationClock::changed, this, [this, clock] {
+        const bool editingEnabled = clock->state() == SimulationClock::State::Stopped;
+        m_view->setEditingEnabled(editingEnabled);
+        if (m_catalogDock) m_catalogDock->setEnabled(editingEnabled);
+        if (m_propertiesDock) m_propertiesDock->setEnabled(editingEnabled);
+    });
     refresh();
 
     // Closing the window must not leave the simulation running unseen

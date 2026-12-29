@@ -60,6 +60,8 @@ void PlanView::createSelectionActions()
 
 BuildingItem *PlanView::addBuilding(const BuildingType &type, const QPointF &position)
 {
+    if (!m_editingEnabled)
+        return nullptr;
     auto *item = new BuildingItem(type);
     item->setPos(position);
     scene()->addItem(item);
@@ -114,6 +116,10 @@ void PlanView::wheelEvent(QWheelEvent *event)
 
 void PlanView::mousePressEvent(QMouseEvent *event)
 {
+    if (!m_editingEnabled && event->button() != Qt::MiddleButton) {
+        event->accept();
+        return;
+    }
     if (event->button() == Qt::MiddleButton) {
         m_panning = true;
         m_lastPos = event->pos();
@@ -159,13 +165,14 @@ void PlanView::mouseReleaseEvent(QMouseEvent *event)
         unsetCursor();
         return;
     }
-    if (event->button() == Qt::RightButton || m_drawingBelt || m_drawingPipe)
+    if (!m_editingEnabled || event->button() == Qt::RightButton || m_drawingBelt || m_drawingPipe)
         return;
     QGraphicsView::mouseReleaseEvent(event);
     emit buildingPropertiesChanged();
 }
 void PlanView::dragEnterEvent(QDragEnterEvent *event)
 {
+    if (!m_editingEnabled) { event->ignore(); return; }
     if (event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
         event->setDropAction(Qt::CopyAction);
         event->accept();
@@ -176,6 +183,7 @@ void PlanView::dragEnterEvent(QDragEnterEvent *event)
 
 void PlanView::dragMoveEvent(QDragMoveEvent *event)
 {
+    if (!m_editingEnabled) { event->ignore(); return; }
     if (event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
         emit cursorMoved(mapToScene(event->position().toPoint()));
         event->setDropAction(Qt::CopyAction);
@@ -187,6 +195,7 @@ void PlanView::dragMoveEvent(QDragMoveEvent *event)
 
 void PlanView::dropEvent(QDropEvent *event)
 {
+    if (!m_editingEnabled) { event->ignore(); return; }
     if (!event->mimeData()->hasFormat(CatalogTree::kMimeType)) {
         QGraphicsView::dropEvent(event);
         return;
@@ -213,6 +222,7 @@ void PlanView::leaveEvent(QEvent *event)
 
 void PlanView::contextMenuEvent(QContextMenuEvent *event)
 {
+    if (!m_editingEnabled) { event->ignore(); return; }
     if (m_drawingBelt || m_drawingPipe) {
         cancelBelt();
         return;
@@ -258,6 +268,7 @@ void PlanView::contextMenuEvent(QContextMenuEvent *event)
 
 void PlanView::rotateSelectedBuildings(int degrees)
 {
+    if (!m_editingEnabled) return;
     const QList<QGraphicsItem *> selected = scene()->selectedItems();
     for (QGraphicsItem *item : selected) {
         if (auto *building = dynamic_cast<BuildingItem *>(item))
@@ -269,6 +280,7 @@ void PlanView::rotateSelectedBuildings(int degrees)
 
 void PlanView::removeSelectedBuildings()
 {
+    if (!m_editingEnabled) return;
     const QList<QGraphicsItem *> selected = scene()->selectedItems();
     QSet<BuildingItem *> buildingsToDelete;
     for (QGraphicsItem *item : selected)
@@ -294,8 +306,28 @@ void PlanView::removeSelectedBuildings()
     emit buildingPropertiesChanged();
 }
 
+void PlanView::setEditingEnabled(bool enabled)
+{
+    if (m_editingEnabled == enabled) return;
+    m_editingEnabled = enabled;
+    if (!enabled) {
+        m_drawingBelt = false;
+        m_drawingPipe = false;
+        m_panning = false;
+        delete m_previewBelt;
+        m_previewBelt = nullptr;
+        if (m_snapMarker) m_snapMarker->hide();
+        viewport()->unsetCursor();
+        scene()->clearSelection();
+    }
+    setInteractive(enabled);
+    m_rotateMenu->menuAction()->setEnabled(enabled && !scene()->selectedItems().isEmpty());
+    m_removeAction->setEnabled(enabled && !scene()->selectedItems().isEmpty());
+}
+
 void PlanView::setDrawBeltMode(bool active)
 {
+    if (!m_editingEnabled) active = false;
     m_drawingBelt = active;
     if (active) m_drawingPipe = false;
     if (active) {
@@ -313,6 +345,7 @@ void PlanView::setDrawBeltMode(bool active)
 
 void PlanView::setDrawPipeMode(bool active)
 {
+    if (!m_editingEnabled) active = false;
     m_drawingPipe = active;
     if (active) m_drawingBelt = false;
     if (active) { scene()->clearSelection(); viewport()->setCursor(Qt::CrossCursor); setFocus(); return; }
@@ -519,6 +552,7 @@ QPointF PlanView::snapToGrid(const QPointF &position)
 
 void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
 {
+    if (!m_editingEnabled) { event->accept(); return; }
     // A quick second click must still place a belt point
     if (m_drawingBelt || m_drawingPipe) {
         mousePressEvent(event);
@@ -537,6 +571,7 @@ void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
 
 void PlanView::keyPressEvent(QKeyEvent *event)
 {
+    if (!m_editingEnabled) { event->accept(); return; }
     if ((m_drawingBelt || m_drawingPipe) && event->key() == Qt::Key_Escape) {
         cancelBelt();
         return;

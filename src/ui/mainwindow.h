@@ -50,6 +50,7 @@ private:
     ItemCatalog m_itemCatalog;
     PlanView *m_view = nullptr;
     QDockWidget *m_propertiesDock = nullptr;
+    QDockWidget *m_catalogDock = nullptr;
     QDoubleSpinBox *m_posX = nullptr;
     QDoubleSpinBox *m_posY = nullptr;
     QComboBox *m_recipeCombo = nullptr;

@@ -33,6 +33,8 @@ public:
     QAction *deleteSelectionAction() const { return m_removeAction; }
     BuildingItem *selectedBuilding() const;
 
+    void setEditingEnabled(bool enabled);
+    bool isEditingEnabled() const { return m_editingEnabled; }
     void setDrawBeltMode(bool active);
     void setDrawPipeMode(bool active);
     void setBeltTier(int tier) { m_beltTier = qBound(1, tier, 6); }
@@ -85,6 +87,7 @@ private:
     static constexpr qreal kBeltSnapRadius = 1.5;
     QMenu *m_rotateMenu = nullptr;
     QAction *m_removeAction = nullptr;
+    bool m_editingEnabled = true;
     bool m_panning = false;
     bool m_drawingBelt = false;
     bool m_drawingPipe = false;
