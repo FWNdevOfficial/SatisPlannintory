@@ -1,0 +1,6 @@
+{
+    "id": "iron_plate",
+    "name": "Iron plate",
+    "stack_size": 200,
+    "item_type": "item"
+}
