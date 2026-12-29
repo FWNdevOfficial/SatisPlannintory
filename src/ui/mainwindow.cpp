@@ -357,6 +357,26 @@ void MainWindow::createPropertiesPanel()
     productionForm->addRow(tr("Clock"), m_clockSpin);
     layout->addWidget(productionGroup);
 
+    m_nodeGroup = new QGroupBox(tr("Resource node"), panel);
+    auto *nodeForm = new QFormLayout(m_nodeGroup);
+    m_nodeTierCombo = new QComboBox(m_nodeGroup);
+    m_nodeTierCombo->addItem("MK1", "mk1");
+    m_nodeTierCombo->addItem("MK2", "mk2");
+    m_nodeTierCombo->addItem("MK3", "mk3");
+    m_nodePurityCombo = new QComboBox(m_nodeGroup);
+    m_nodePurityCombo->addItem(tr("Impure"), "impure");
+    m_nodePurityCombo->addItem(tr("Normal"), "normal");
+    m_nodePurityCombo->addItem(tr("Pure"), "pure");
+    nodeForm->addRow(tr("Tier"), m_nodeTierCombo);
+    nodeForm->addRow(tr("Purity"), m_nodePurityCombo);
+    layout->addWidget(m_nodeGroup);
+
+    auto *powerGroup = new QGroupBox(tr("Power"), panel);
+    auto *powerForm = new QFormLayout(powerGroup);
+    m_powerUsageLabel = new QLabel("-", powerGroup);
+    powerForm->addRow(tr("Power usage"), m_powerUsageLabel);
+    layout->addWidget(powerGroup);
+
     auto *recipeDetailsGroup = new QGroupBox(tr("Recipe details"), panel);
     auto *recipeDetailsLayout = new QFormLayout(recipeDetailsGroup);
     m_recipeInputsLabel = new QLabel(tr("-"), recipeDetailsGroup);
@@ -405,6 +425,14 @@ void MainWindow::createPropertiesPanel()
                     building->setRecipeId(m_recipeCombo->itemData(index).toString());
                 refreshProperties();
             });
+    connect(m_nodeTierCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (m_updatingProperties || index < 0) return;
+        if (BuildingItem *building = m_view->selectedBuilding()) building->setTier(m_nodeTierCombo->itemData(index).toString());
+    });
+    connect(m_nodePurityCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
+        if (m_updatingProperties || index < 0) return;
+        if (BuildingItem *building = m_view->selectedBuilding()) building->setPurity(m_nodePurityCombo->itemData(index).toString());
+    });
     connect(m_clockSpin, &QDoubleSpinBox::valueChanged, this, [this](double value) {
         if (m_updatingProperties)
             return;
@@ -427,6 +455,9 @@ void MainWindow::refreshProperties()
     m_posY->setEnabled(hasBuilding);
     m_recipeCombo->setEnabled(hasBuilding);
     m_clockSpin->setEnabled(hasBuilding);
+    m_nodeGroup->setVisible(hasBuilding && building->typeId().endsWith("_node"));
+    m_nodeTierCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
+    m_nodePurityCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
 
     if (!building) {
         m_selectionLabel->setText(tr("Select a machine to edit its properties."));
@@ -434,6 +465,9 @@ void MainWindow::refreshProperties()
         m_posY->setValue(0);
         m_recipeCombo->clear();
         m_clockSpin->setValue(100.0);
+        m_nodeTierCombo->setCurrentIndex(0);
+        m_nodePurityCombo->setCurrentIndex(1);
+        m_powerUsageLabel->setText("-");
         m_recipeInputsLabel->setText("-");
         m_recipeOutputsLabel->setText("-");
         m_clockTimeLabel->setText("-");
@@ -444,6 +478,8 @@ void MainWindow::refreshProperties()
     }
 
     m_selectionLabel->setText(building->name());
+    m_nodeTierCombo->setCurrentIndex(m_nodeTierCombo->findData(building->tier()));
+    m_nodePurityCombo->setCurrentIndex(m_nodePurityCombo->findData(building->purity()));
     m_posX->setValue(building->pos().x());
     m_posY->setValue(building->pos().y());
 
@@ -467,6 +503,8 @@ void MainWindow::refreshProperties()
     }
 
     m_clockSpin->setValue(building->clock());
+    m_powerUsageLabel->setText(QStringLiteral("%1 MW")
+                                   .arg(QString::number(building->powerUsage(), 'f', 3)));
 
     const RecipeType *recipe = m_recipeCatalog.find(building->recipeId());
     if (!recipe || recipe->cycleTime <= 0) {
