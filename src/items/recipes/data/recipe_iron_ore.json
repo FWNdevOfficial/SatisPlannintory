@@ -1,0 +1,15 @@
+{
+    "id": "recipe_iron_ore",
+    "name": "Iron ore",
+    "machines": ["ore_node"],
+    "cycle_time": 1,
+    "inputs": [
+
+    ],
+    "outputs": [
+        {
+            "id": "iron_ore",
+            "quantity": 1
+        }
+    ]
+}
