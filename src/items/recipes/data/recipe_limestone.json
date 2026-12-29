@@ -1,0 +1,15 @@
+{
+    "id": "recipe_limestone",
+    "name": "Limestone",
+    "machines": [
+        "ore_node"
+    ],
+    "cycle_time": 1,
+    "inputs": [],
+    "outputs": [
+        {
+            "id": "limestone",
+            "quantity": 1
+        }
+    ]
+}
