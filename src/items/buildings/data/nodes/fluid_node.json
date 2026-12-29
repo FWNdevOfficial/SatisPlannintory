@@ -6,7 +6,9 @@
     "width": 2.5,
     "length": 2.5,
     "color": "#8A8F98",
-    "default_raw": "normal",
+    "tier": "mk1",
+    "purity": "normal",
+    "nominal_power": 0,
     "ports": [
         {
             "type": "output",
