@@ -1,0 +1,6 @@
+{
+    "id": "rotor",
+    "name": "Rotor",
+    "stack_size": 100,
+    "item_type": "item"
+}
