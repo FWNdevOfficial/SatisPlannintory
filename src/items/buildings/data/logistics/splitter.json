@@ -6,6 +6,7 @@
     "length": 4,
     "height": 3,
     "color": "#7A9B9B",
+    "nominal_power": 0,
     "ports": [
         {
             "type": "input",
