@@ -332,6 +332,9 @@ void MainWindow::createInterface()
     QAction *verifyAction = toolBar->addAction(QIcon(":/icons/tools/verify_icon.png"), tr("Verify"));
     connect(verifyAction, &QAction::triggered, this, &MainWindow::runVerification);
 
+    // Simulation entry point, not wired yet
+    toolBar->addAction(QIcon(":/icons/tools/simulate_icon.png"), tr("Simulate"));
+
     const QString noPosition = QStringLiteral("X: -  Y: -");
     auto *cursorLabel = new QLabel(noPosition, this);
     statusBar()->addPermanentWidget(cursorLabel);
