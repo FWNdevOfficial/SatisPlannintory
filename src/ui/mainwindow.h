@@ -14,6 +14,7 @@ class QDoubleSpinBox;
 class QLabel;
 class QListWidget;
 class QDockWidget;
+class QGroupBox;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -47,6 +48,10 @@ private:
     QDoubleSpinBox *m_posY = nullptr;
     QComboBox *m_recipeCombo = nullptr;
     QDoubleSpinBox *m_clockSpin = nullptr;
+    QComboBox *m_nodeTierCombo = nullptr;
+    QComboBox *m_nodePurityCombo = nullptr;
+    QGroupBox *m_nodeGroup = nullptr;
+    QLabel *m_powerUsageLabel = nullptr;
     QLabel *m_selectionLabel = nullptr;
     QLabel *m_recipeInputsLabel = nullptr;
     QLabel *m_recipeOutputsLabel = nullptr;
