@@ -1,0 +1,28 @@
+{
+    "id": "recipe_plastic_smart_plating",
+    "name": "Plastic smart plating",
+    "machines": [
+        "manufacturer"
+    ],
+    "cycle_time": 24,
+    "inputs": [
+        {
+            "id": "reinforced_iron_plate",
+            "quantity": 1
+        },
+        {
+            "id": "rotor",
+            "quantity": 1
+        },
+        {
+            "id": "plastic",
+            "quantity": 3
+        }
+    ],
+    "outputs": [
+        {
+            "id": "smart_plating",
+            "quantity": 2
+        }
+    ]
+}
