@@ -427,11 +427,15 @@ void MainWindow::createPropertiesPanel()
             });
     connect(m_nodeTierCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (m_updatingProperties || index < 0) return;
-        if (BuildingItem *building = m_view->selectedBuilding()) building->setTier(m_nodeTierCombo->itemData(index).toString());
+        if (BuildingItem *building = m_view->selectedBuilding())
+            building->setTier(m_nodeTierCombo->itemData(index).toString());
+        refreshProperties();
     });
     connect(m_nodePurityCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (m_updatingProperties || index < 0) return;
-        if (BuildingItem *building = m_view->selectedBuilding()) building->setPurity(m_nodePurityCombo->itemData(index).toString());
+        if (BuildingItem *building = m_view->selectedBuilding())
+            building->setPurity(m_nodePurityCombo->itemData(index).toString());
+        refreshProperties();
     });
     connect(m_clockSpin, &QDoubleSpinBox::valueChanged, this, [this](double value) {
         if (m_updatingProperties)
@@ -505,6 +509,33 @@ void MainWindow::refreshProperties()
     m_clockSpin->setValue(building->clock());
     m_powerUsageLabel->setText(QStringLiteral("%1 MW")
                                    .arg(QString::number(building->powerUsage(), 'f', 3)));
+
+    const bool isResourceNode = building->typeId().endsWith("_node");
+    if (isResourceNode) {
+        qreal defaultMiningSpeed = 60.0;
+        if (building->tier() == "mk2")
+            defaultMiningSpeed = 120.0;
+        else if (building->tier() == "mk3")
+            defaultMiningSpeed = 240.0;
+
+        qreal purityModifier = 1.0;
+        if (building->purity() == "impure")
+            purityModifier = 0.5;
+        else if (building->purity() == "pure")
+            purityModifier = 2.0;
+
+        const qreal miningSpeed = purityModifier
+                                  * (building->clock() / 100.0)
+                                  * defaultMiningSpeed;
+        m_recipeInputsLabel->setText("-");
+        m_recipeOutputsLabel->setText("-");
+        m_clockTimeLabel->setText("-");
+        m_throughputInputsLabel->setText("-");
+        m_throughputOutputsLabel->setText(
+            QStringLiteral("%1/min").arg(QString::number(miningSpeed, 'f', 2)));
+        m_updatingProperties = false;
+        return;
+    }
 
     const RecipeType *recipe = m_recipeCatalog.find(building->recipeId());
     if (!recipe || recipe->cycleTime <= 0) {
