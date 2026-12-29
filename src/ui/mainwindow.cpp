@@ -253,6 +253,30 @@ void MainWindow::createInterface()
     connect(m_view, &PlanView::drawBeltCancelled, this,
             [drawBeltAction] { drawBeltAction->setChecked(false); });
 
+    QAction *drawPipeAction = toolBar->addAction(QIcon(":/icons/tools/draw_pipe_icon.png"), tr("Draw pipe"));
+    drawPipeAction->setCheckable(true);
+    connect(drawPipeAction, &QAction::toggled, m_view, &PlanView::setDrawPipeMode);
+    connect(m_view, &PlanView::drawPipeCancelled, this, [drawPipeAction] { drawPipeAction->setChecked(false); });
+    QSettings pipeSettings("FWNdevOfficial", "SatisPlannintory");
+    m_view->setPipeTier(qBound(1, pipeSettings.value("pipes/tier", 1).toInt(), 2));
+    auto *pipeButton = qobject_cast<QToolButton *>(toolBar->widgetForAction(drawPipeAction));
+    if (pipeButton) {
+        pipeButton->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(pipeButton, &QWidget::customContextMenuRequested, this, [this, pipeButton](const QPoint &position) {
+            static constexpr int capacities[] = {300, 600};
+            QMenu menu(this); auto *tiers = new QActionGroup(&menu); tiers->setExclusive(true);
+            for (int tier = 1; tier <= 2; ++tier) {
+                QAction *action = menu.addAction(QStringLiteral("MK %1 — %2 m³/min").arg(tier).arg(capacities[tier - 1]));
+                action->setCheckable(true); action->setChecked(m_view->pipeTier() == tier); tiers->addAction(action);
+                connect(action, &QAction::triggered, this, [this, tier] {
+                    m_view->setPipeTier(tier); QSettings settings("FWNdevOfficial", "SatisPlannintory");
+                    settings.setValue("pipes/tier", tier); settings.sync();
+                });
+            }
+            menu.exec(pipeButton->mapToGlobal(position));
+        });
+    }
+
     // Right-clicking the belt tool selects the tier used by subsequent belts.
     QSettings beltSettings("FWNdevOfficial", "SatisPlannintory");
     const int savedBeltTier = qBound(1, beltSettings.value("belts/tier", 1).toInt(), 6);
