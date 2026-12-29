@@ -1,0 +1,20 @@
+{
+    "id": "recipe_steel_screws",
+    "name": "Steel screws",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 12,
+    "inputs": [
+        {
+            "id": "steel_beam",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "screws",
+            "quantity": 52
+        }
+    ]
+}
