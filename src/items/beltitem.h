@@ -25,10 +25,11 @@ public:
 
     enum class State { Preview, Blocked, Placed };
 
-    explicit BeltItem(const BeltConnector &start, int tier = 1)
+    explicit BeltItem(const BeltConnector &start, int tier = 1, bool pipe = false)
         : m_start(start)
         , m_end(start)
-        , m_tier(qBound(1, tier, 6))
+        , m_tier(qBound(1, tier, pipe ? 2 : 6))
+        , m_pipe(pipe)
     {
         setZValue(-1); // belts stay under the buildings
         setState(State::Preview);
@@ -41,8 +42,10 @@ public:
         return capacities[qBound(1, tier, 6) - 1];
     }
 
+    static int pipeCapacityForTier(int tier) { return qBound(1, tier, 2) * 300; }
     int tier() const { return m_tier; }
-    int capacity() const { return capacityForTier(m_tier); }
+    bool isPipe() const { return m_pipe; }
+    int capacity() const { return m_pipe ? pipeCapacityForTier(m_tier) : capacityForTier(m_tier); }
     BeltConnector start() const { return m_start; }
     BeltConnector end() const { return m_end; }
 
@@ -130,7 +133,7 @@ public:
         QPen pen(color, kWidth);
         pen.setCapStyle(Qt::FlatCap);
         setPen(pen);
-        setToolTip(QStringLiteral("MK %1 — %2 items/min").arg(m_tier).arg(capacity()));
+        setToolTip(m_pipe ? QStringLiteral("MK %1 — %2 m³/min").arg(m_tier).arg(capacity()) : QStringLiteral("MK %1 — %2 items/min").arg(m_tier).arg(capacity()));
         setFlag(ItemIsSelectable, state == State::Placed);
     }
 
@@ -149,7 +152,7 @@ public:
                QWidget *widget) override
     {
         QGraphicsPathItem::paint(painter, option, widget);
-        drawArrow(painter);
+        if (m_pipe) drawPipeMark(painter); else drawArrow(painter);
     }
 
 private:
@@ -253,9 +256,24 @@ private:
         painter->restore();
     }
 
+    void drawPipeMark(QPainter *painter) const
+    {
+        const qreal totalLength = path().length();
+        if (totalLength < 0.6) return;
+        const qreal percent = path().percentAtLength(totalLength / 2);
+        painter->save();
+        painter->translate(path().pointAtPercent(percent));
+        painter->rotate(-path().angleAtPercent(percent));
+        painter->setPen(QPen(QColor(70, 70, 75), 0.3));
+        QFont font = painter->font(); font.setBold(true); font.setPointSizeF(1.8); painter->setFont(font);
+        painter->drawText(QRectF(-0.9, -0.75, 1.8, 1.5), Qt::AlignCenter, m_tier == 1 ? QStringLiteral("~") : QStringLiteral("≈"));
+        painter->restore();
+    }
+
     BeltConnector m_start;
     BeltConnector m_end;
     int m_tier = 1;
+    bool m_pipe = false;
     const bool m_freeStart = m_start.direction.isNull(); // no imposed direction
 };
 
