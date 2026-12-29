@@ -332,8 +332,8 @@ void MainWindow::createInterface()
     QAction *verifyAction = toolBar->addAction(QIcon(":/icons/tools/verify_icon.png"), tr("Verify"));
     connect(verifyAction, &QAction::triggered, this, &MainWindow::runVerification);
 
-    // Simulation entry point, not wired yet
-    toolBar->addAction(QIcon(":/icons/tools/simulate_icon.png"), tr("Simulate"));
+    QAction *simulateAction = toolBar->addAction(QIcon(":/icons/tools/simulate_icon.png"), tr("Simulate"));
+    connect(simulateAction, &QAction::triggered, this, &MainWindow::runSimulation);
 
     const QString noPosition = QStringLiteral("X: -  Y: -");
     auto *cursorLabel = new QLabel(noPosition, this);
@@ -678,6 +678,32 @@ void MainWindow::refreshProperties()
     m_throughputInputsLabel->setText(formatThroughput(recipe->inputs));
     m_throughputOutputsLabel->setText(formatThroughput(recipe->outputs));
     m_updatingProperties = false;
+}
+
+void MainWindow::runSimulation()
+{
+    // Errors block the simulation: show them in the verification window
+    if (!m_view->verify().isEmpty()) {
+        if (m_simulationDialog)
+            m_simulationDialog->hide();
+        runVerification();
+        return;
+    }
+
+    // The plan is clean, an older error list would be misleading
+    if (m_verifyDialog)
+        m_verifyDialog->hide();
+
+    if (!m_simulationDialog) {
+        m_simulationDialog = new QDialog(this);
+        m_simulationDialog->setWindowTitle(tr("Simulation Controller"));
+        m_simulationDialog->resize(400, 200);
+    }
+
+    // Non modal, the plan stays usable while the window is open
+    m_simulationDialog->show();
+    m_simulationDialog->raise();
+    m_simulationDialog->activateWindow();
 }
 
 void MainWindow::runVerification()
