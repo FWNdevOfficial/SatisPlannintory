@@ -1,0 +1,20 @@
+{
+    "id": "recipe_wire_base",
+    "name": "Wire",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 4,
+    "inputs": [
+        {
+            "id": "copper_ingot",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "wire",
+            "quantity": 2
+        }
+    ]
+}
