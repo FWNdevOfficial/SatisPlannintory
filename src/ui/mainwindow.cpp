@@ -569,8 +569,13 @@ void MainWindow::refreshProperties()
         m_recipeCombo->addItem(recipe.name, recipe.id);
     m_recipeCombo->setEnabled(!recipes.isEmpty());
 
-    if (building->recipeId().isEmpty() && !recipes.isEmpty())
+    // Clear a recipe left over from another extractor type. Otherwise the
+    // details panel can continue displaying the previous extractor's recipe.
+    if (recipes.isEmpty()) {
+        building->setRecipeId(QString());
+    } else if (building->recipeId().isEmpty()) {
         building->setRecipeId(recipes.first().id);
+    }
 
     const int recipeIndex = m_recipeCombo->findData(building->recipeId());
     if (recipeIndex >= 0) {
