@@ -1,0 +1,20 @@
+{
+    "id": "recipe_concrete_base",
+    "name": "Concrete",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 4,
+    "inputs": [
+        {
+            "id": "limestone",
+            "quantity": 3
+        }
+    ],
+    "outputs": [
+        {
+            "id": "concrete",
+            "quantity": 1
+        }
+    ]
+}
