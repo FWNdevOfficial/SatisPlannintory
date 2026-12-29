@@ -49,6 +49,7 @@ private:
     QComboBox *m_recipeCombo = nullptr;
     QDoubleSpinBox *m_clockSpin = nullptr;
     QComboBox *m_nodeTierCombo = nullptr;
+    QComboBox *m_extractorTypeCombo = nullptr;
     QComboBox *m_nodePurityCombo = nullptr;
     QGroupBox *m_nodeGroup = nullptr;
     QLabel *m_powerUsageLabel = nullptr;
