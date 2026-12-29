@@ -323,7 +323,7 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
     // Second click: a belt needs a length and a legal path
     if (BeltItem::samePoint(target.position, m_previewBelt->start().position)
         || !m_previewBelt->routeTo(target, [this](const QPainterPath &line) {
-               return isPathClear(line);
+               return isPathClear(line, m_previewBelt);
            }))
         return;
 
@@ -348,7 +348,7 @@ void PlanView::updateBeltPreview(const QPointF &cursor)
     if (!m_previewBelt)
         return;
     const bool clear = m_previewBelt->routeTo(target, [this](const QPainterPath &line) {
-        return isPathClear(line);
+        return isPathClear(line, m_previewBelt);
     });
     const bool legal = clear && !isBlocked(target.position, false);
     m_previewBelt->setState(legal ? BeltItem::State::Preview : BeltItem::State::Blocked);
@@ -418,12 +418,43 @@ bool PlanView::isBlocked(const QPointF &position, bool forStart) const
     return false;
 }
 
-bool PlanView::isPathClear(const QPainterPath &centerLine) const
+bool PlanView::isPathClear(const QPainterPath &centerLine, const BeltItem *ignoreBelt) const
 {
     const QList<QGraphicsItem *> all = scene()->items();
+    const BeltConnector candidateStart = ignoreBelt ? ignoreBelt->start() : BeltConnector{};
+    const BeltConnector candidateEnd = ignoreBelt ? ignoreBelt->end() : BeltConnector{};
+
     for (QGraphicsItem *item : all) {
-        const auto *building = dynamic_cast<BuildingItem *>(item);
-        if (building && BeltItem::covers(centerLine, building->footprint()))
+        if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
+            if (BeltItem::covers(centerLine, building->footprint()))
+                return false;
+            continue;
+        }
+
+        const auto *other = dynamic_cast<BeltItem *>(item);
+        if (!other || other == ignoreBelt)
+            continue;
+
+        // Belts and pipes occupy the same physical corridor: neither may cross
+        // or run alongside the other. The sole exception is a short shared
+        // footprint at a valid belt-to-belt endpoint connection.
+        const QPainterPath overlap = BeltItem::outline(centerLine)
+                                         .intersected(BeltItem::outline(other->path()));
+        if (overlap.isEmpty())
+            continue;
+
+        bool validConnection = false;
+        if (ignoreBelt && ignoreBelt->isPipe() == other->isPipe()) {
+            const bool joinsAtEnd = BeltItem::samePoint(candidateStart.position, other->end().position)
+                                    || BeltItem::samePoint(candidateEnd.position, other->start().position);
+            if (joinsAtEnd) {
+                const QRectF sharedArea = overlap.boundingRect();
+                const qreal maxSharedSize = BeltItem::kWidth * 1.1;
+                validConnection = sharedArea.width() <= maxSharedSize
+                                  && sharedArea.height() <= maxSharedSize;
+            }
+        }
+        if (!validConnection)
             return false;
     }
     return true;
@@ -576,6 +607,6 @@ void PlanView::updateOverlaps()
     for (QGraphicsItem *item : all) {
         auto *belt = dynamic_cast<BeltItem *>(item);
         if (belt && belt != m_previewBelt)
-            belt->setOverlapping(!isPathClear(belt->path()));
+            belt->setOverlapping(!isPathClear(belt->path(), belt));
     }
 }
