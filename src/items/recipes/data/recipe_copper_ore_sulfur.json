@@ -1,0 +1,24 @@
+{
+    "id": "recipe_copper_ore_sulfur",
+    "name": "Copper ore (Sulfur)",
+    "machines": [
+        "converter"
+    ],
+    "cycle_time": 6,
+    "inputs": [
+        {
+            "id": "reanimated_sam",
+            "quantity": 1
+        },
+        {
+            "id": "sulfur",
+            "quantity": 12
+        }
+    ],
+    "outputs": [
+        {
+            "id": "copper_ore",
+            "quantity": 12
+        }
+    ]
+}
