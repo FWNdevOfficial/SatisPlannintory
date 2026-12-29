@@ -34,7 +34,10 @@ public:
     BuildingItem *selectedBuilding() const;
 
     void setDrawBeltMode(bool active);
+    void setDrawPipeMode(bool active);
     void setBeltTier(int tier) { m_beltTier = qBound(1, tier, 6); }
+    void setPipeTier(int tier) { m_pipeTier = qBound(1, tier, 2); }
+    int pipeTier() const { return m_pipeTier; }
     int beltTier() const { return m_beltTier; }
     QList<PlanIssue> verify() const;
     void showIssue(const PlanIssue &issue);
@@ -44,6 +47,7 @@ signals:
     void cursorMoved(const QPointF &position);
     void cursorLeft();
     void drawBeltCancelled();
+    void drawPipeCancelled();
     void buildingPropertiesChanged();
     void showBuildingPropertiesRequested();
 
@@ -81,7 +85,9 @@ private:
     QAction *m_removeAction = nullptr;
     bool m_panning = false;
     bool m_drawingBelt = false;
+    bool m_drawingPipe = false;
     int m_beltTier = 1;
+    int m_pipeTier = 1;
     BeltItem *m_previewBelt = nullptr;
     QGraphicsEllipseItem *m_snapMarker = nullptr;
     QPoint m_lastPos;
