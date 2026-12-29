@@ -263,9 +263,19 @@ void MainWindow::createInterface()
     QAction *drawPipeAction = toolBar->addAction(QIcon(":/icons/tools/draw_pipe_icon.png"), tr("Draw pipe"));
     drawPipeAction->setCheckable(true);
     auto *drawingTools = new QActionGroup(this);
-    drawingTools->setExclusive(true);
+    // Keep the tools mutually exclusive while allowing the active tool to be
+    // unchecked by clicking it again.
+    drawingTools->setExclusive(false);
     drawingTools->addAction(drawBeltAction);
     drawingTools->addAction(drawPipeAction);
+    connect(drawBeltAction, &QAction::toggled, this, [drawPipeAction](bool checked) {
+        if (checked)
+            drawPipeAction->setChecked(false);
+    });
+    connect(drawPipeAction, &QAction::toggled, this, [drawBeltAction](bool checked) {
+        if (checked)
+            drawBeltAction->setChecked(false);
+    });
     connect(drawPipeAction, &QAction::toggled, m_view, &PlanView::setDrawPipeMode);
     connect(m_view, &PlanView::drawPipeCancelled, this, [drawPipeAction] { drawPipeAction->setChecked(false); });
     QSettings pipeSettings("FWNdevOfficial", "SatisPlannintory");
