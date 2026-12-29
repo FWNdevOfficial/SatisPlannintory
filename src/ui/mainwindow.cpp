@@ -557,8 +557,13 @@ void MainWindow::refreshProperties()
     }
 
     m_clockSpin->setValue(building->clock());
-    m_powerUsageLabel->setText(QStringLiteral("%1 MW")
-                                   .arg(QString::number(building->powerUsage(), 'f', 3)));
+    if (building->typeId() == "fluid_node"
+        && building->extractorType() == "resource_well_extractor") {
+        m_powerUsageLabel->setText(tr("Not counted"));
+    } else {
+        m_powerUsageLabel->setText(QStringLiteral("%1 MW")
+                                       .arg(QString::number(building->powerUsage(), 'f', 3)));
+    }
 
     const bool isResourceNode = building->typeId().endsWith("_node");
     if (isResourceNode) {
