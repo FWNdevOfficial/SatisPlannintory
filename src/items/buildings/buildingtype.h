@@ -22,6 +22,7 @@ struct BuildingType
     QString texture; // Optional shared texture resource name
     qreal nominalPower = 0.0; // MW at 100% clock speed
     QString tier = "mk1";
+    QString extractorType = "water_extractor";
     QString purity = "normal";
     qreal width = 0;  // meters
     qreal length = 0; // meters
