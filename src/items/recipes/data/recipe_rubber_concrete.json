@@ -1,0 +1,24 @@
+{
+    "id": "recipe_rubber_concrete",
+    "name": "Rubber concrete",
+    "machines": [
+        "assembler"
+    ],
+    "cycle_time": 6,
+    "inputs": [
+        {
+            "id": "limestone",
+            "quantity": 10
+        },
+        {
+            "id": "rubber",
+            "quantity": 2
+        }
+    ],
+    "outputs": [
+        {
+            "id": "concrete",
+            "quantity": 9
+        }
+    ]
+}
