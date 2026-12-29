@@ -1,0 +1,6 @@
+{
+    "id": "water",
+    "name": "Water",
+    "stack_size": 100,
+    "item_type": "fluid"
+}
