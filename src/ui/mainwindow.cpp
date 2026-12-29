@@ -255,6 +255,10 @@ void MainWindow::createInterface()
 
     QAction *drawPipeAction = toolBar->addAction(QIcon(":/icons/tools/draw_pipe_icon.png"), tr("Draw pipe"));
     drawPipeAction->setCheckable(true);
+    auto *drawingTools = new QActionGroup(this);
+    drawingTools->setExclusive(true);
+    drawingTools->addAction(drawBeltAction);
+    drawingTools->addAction(drawPipeAction);
     connect(drawPipeAction, &QAction::toggled, m_view, &PlanView::setDrawPipeMode);
     connect(m_view, &PlanView::drawPipeCancelled, this, [drawPipeAction] { drawPipeAction->setChecked(false); });
     QSettings pipeSettings("FWNdevOfficial", "SatisPlannintory");
