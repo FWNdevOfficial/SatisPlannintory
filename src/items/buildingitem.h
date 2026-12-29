@@ -9,6 +9,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QPixmap>
+#include <QSettings>
 #include <cmath>
 
 class BuildingItem : public QGraphicsRectItem
@@ -108,10 +109,12 @@ protected:
             // corner. This keeps fractional-size buildings (such as 2.5 m nodes)
             // centered on the same grid coordinates as regular machines.
             const QPointF center = rect().center();
-            // Hold Ctrl to temporarily use a finer 0.5 m placement grid.
+            // The configured nudge size is permanent; Ctrl temporarily inverts it.
+            QSettings settings("FWNdevOfficial", "SatisPlannintory");
+            const qreal configuredStep = settings.value("editor/placement/nudgeSize", 1.0).toDouble();
             const qreal snapStep = QApplication::keyboardModifiers().testFlag(Qt::ControlModifier)
-                                       ? 0.5
-                                       : kSnap;
+                                       ? (qFuzzyCompare(configuredStep, 1.0) ? 0.5 : 1.0)
+                                       : configuredStep;
             return QPointF(std::round((p.x() + center.x()) / snapStep) * snapStep - center.x(),
                            std::round((p.y() + center.y()) / snapStep) * snapStep - center.y());
         }
