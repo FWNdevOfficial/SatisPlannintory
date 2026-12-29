@@ -1,0 +1,24 @@
+{
+    "id": "recipe_leached_copper_ingot",
+    "name": "Leached copper ingot",
+    "machines": [
+        "refinery"
+    ],
+    "cycle_time": 12,
+    "inputs": [
+        {
+            "id": "copper_ore",
+            "quantity": 9
+        },
+        {
+            "id": "sulfuric_acid",
+            "quantity": 5
+        }
+    ],
+    "outputs": [
+        {
+            "id": "copper_ingot",
+            "quantity": 22
+        }
+    ]
+}
