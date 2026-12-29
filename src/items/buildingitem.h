@@ -35,7 +35,19 @@ public:
     QString typeId() const { return m_typeId; }
     QString name() const { return m_name; }
     qreal nominalPower() const { return m_nominalPower; }
-    qreal powerUsage() const { return m_nominalPower * std::pow(m_clock / 100.0, 1.321928); }
+    qreal powerUsage() const
+    {
+        qreal basePower = m_nominalPower;
+        if (m_typeId.endsWith("_node")) {
+            if (m_tier == "mk1")
+                basePower = 5.0;
+            else if (m_tier == "mk2")
+                basePower = 15.0;
+            else if (m_tier == "mk3")
+                basePower = 45.0;
+        }
+        return basePower * std::pow(m_clock / 100.0, 1.321928);
+    }
     QString tier() const { return m_tier; }
     void setTier(const QString &tier) { m_tier = tier; }
     QString purity() const { return m_purity; }
