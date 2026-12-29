@@ -1,7 +1,9 @@
 {
-    "id": "recipe_reinforced_iron_plate_bolted",
+    "id": "recipe_reinforced_iron_plate_base",
     "name": "Reinforced iron plate",
-    "machines": ["assembler"],
+    "machines": [
+        "assembler"
+    ],
     "cycle_time": 12,
     "inputs": [
         {
