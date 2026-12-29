@@ -34,6 +34,7 @@ qt_add_executable(SatisPlannintory
     src/items/ressources/data/reinforced_iron_plate.json
     src/items/ressources/data/modular_frame.json
     src/items/ressources/data/iron_rod.json
+    src/items/ressources/data/water.json
      #-{recipes}----------------------------------------
     src/items/recipes/data/recipe_copper_ingot_base.json
     src/items/recipes/data/recipe_iron_rod_base.json
