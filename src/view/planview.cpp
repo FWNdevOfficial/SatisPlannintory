@@ -142,7 +142,7 @@ void PlanView::mouseMoveEvent(QMouseEvent *event)
         verticalScrollBar()->setValue(verticalScrollBar()->value() - delta.y());
         return;
     }
-    if (m_drawingBelt) {
+    if (m_drawingBelt || m_drawingPipe) {
         updateBeltPreview(mapToScene(event->pos()));
         return;
     }
@@ -460,7 +460,7 @@ QPointF PlanView::snapToGrid(const QPointF &position)
 void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
 {
     // A quick second click must still place a belt point
-    if (m_drawingBelt) {
+    if (m_drawingBelt || m_drawingPipe) {
         mousePressEvent(event);
         return;
     }
