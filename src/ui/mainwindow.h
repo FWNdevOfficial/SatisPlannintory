@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include "buildingcatalog.h"
+#include "itemcatalog.h"
 #include "recipecatalog.h"
 #include "planview.h"
 
@@ -46,6 +47,7 @@ private:
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
     RecipeCatalog m_recipeCatalog;
+    ItemCatalog m_itemCatalog;
     PlanView *m_view = nullptr;
     QDockWidget *m_propertiesDock = nullptr;
     QDoubleSpinBox *m_posX = nullptr;
