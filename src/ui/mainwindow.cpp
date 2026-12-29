@@ -44,6 +44,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_catalog.load(":/buildings");
     m_recipeCatalog.load(":/recipes");
+    m_itemCatalog.load(":/items");
 
     auto *view = new PlanView(this);
     setCentralWidget(view);
