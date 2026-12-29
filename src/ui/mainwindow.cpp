@@ -538,7 +538,19 @@ void MainWindow::refreshProperties()
     m_posY->setValue(building->pos().y());
 
     m_recipeCombo->clear();
-    const QList<RecipeType> recipes = m_recipeCatalog.recipesForMachine(building->typeId());
+    QList<RecipeType> recipes = m_recipeCatalog.recipesForMachine(building->typeId());
+    if (building->typeId() == "fluid_node") {
+        for (auto it = recipes.begin(); it != recipes.end();) {
+            const bool isWellRecipe = it->id == "recipe_water_rwe";
+            const bool isWaterExtractorRecipe = it->id == "recipe_water_we";
+            if ((isWellRecipe && building->extractorType() != "resource_well_extractor")
+                || (isWaterExtractorRecipe && building->extractorType() != "water_extractor")) {
+                it = recipes.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
     for (const RecipeType &recipe : recipes)
         m_recipeCombo->addItem(recipe.name, recipe.id);
     m_recipeCombo->setEnabled(!recipes.isEmpty());
