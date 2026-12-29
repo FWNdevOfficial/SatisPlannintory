@@ -74,7 +74,7 @@ private:
     BeltConnector snapBeltPoint(const QPointF &cursor, bool *onConnector = nullptr) const;
     QList<BeltConnector> freeConnectors(bool forStart) const;
     bool isBlocked(const QPointF &position, bool forStart) const;
-    bool isPathClear(const QPainterPath &centerLine) const;
+    bool isPathClear(const QPainterPath &centerLine, const BeltItem *ignoreBelt = nullptr) const;
     bool isInsideBuilding(const QPointF &position) const;
     void cancelBelt();
     static QPointF snapToGrid(const QPointF &position);
