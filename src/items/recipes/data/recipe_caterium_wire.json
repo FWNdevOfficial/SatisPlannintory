@@ -1,0 +1,20 @@
+{
+    "id": "recipe_caterium_wire",
+    "name": "Caterium wire",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 4,
+    "inputs": [
+        {
+            "id": "caterium_ingot",
+            "quantity": 1
+        }
+    ],
+    "outputs": [
+        {
+            "id": "wire",
+            "quantity": 8
+        }
+    ]
+}
