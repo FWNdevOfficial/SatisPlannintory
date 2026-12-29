@@ -96,7 +96,14 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::createInterface()
 {
-    menuBar()->addMenu(tr("File"));
+    QMenu *fileMenu = menuBar()->addMenu(tr("File"));
+    fileMenu->addAction(tr("New"));
+    fileMenu->addAction(tr("Load"));
+    fileMenu->addSeparator();
+    fileMenu->addAction(tr("Save"));
+    fileMenu->addAction(tr("Save As"));
+    fileMenu->addSeparator();
+    fileMenu->addAction(tr("Quit"));
     QMenu *editMenu = menuBar()->addMenu(tr("Edit"));
     editMenu->addMenu(m_view->rotateMenu());
     editMenu->addSeparator();
