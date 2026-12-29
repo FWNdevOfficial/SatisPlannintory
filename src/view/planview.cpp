@@ -123,7 +123,7 @@ void PlanView::mousePressEvent(QMouseEvent *event)
     if (event->button() == Qt::RightButton)
         return;
     // The belt tool takes the left click: no selection, no building move
-    if (m_drawingBelt) {
+    if (m_drawingBelt || m_drawingPipe) {
         if (event->button() == Qt::LeftButton)
             placeBeltPoint(mapToScene(event->pos()));
         return;
@@ -158,7 +158,7 @@ void PlanView::mouseReleaseEvent(QMouseEvent *event)
         unsetCursor();
         return;
     }
-    if (event->button() == Qt::RightButton || m_drawingBelt)
+    if (event->button() == Qt::RightButton || m_drawingBelt || m_drawingPipe)
         return;
     QGraphicsView::mouseReleaseEvent(event);
     emit buildingPropertiesChanged();
@@ -212,7 +212,7 @@ void PlanView::leaveEvent(QEvent *event)
 
 void PlanView::contextMenuEvent(QContextMenuEvent *event)
 {
-    if (m_drawingBelt) {
+    if (m_drawingBelt || m_drawingPipe) {
         cancelBelt();
         return;
     }
@@ -280,6 +280,7 @@ void PlanView::removeSelectedBuildings()
 void PlanView::setDrawBeltMode(bool active)
 {
     m_drawingBelt = active;
+    if (active) m_drawingPipe = false;
     if (active) {
         scene()->clearSelection();
         viewport()->setCursor(Qt::CrossCursor);
@@ -290,6 +291,16 @@ void PlanView::setDrawBeltMode(bool active)
     m_previewBelt = nullptr;
     if (m_snapMarker)
         m_snapMarker->hide();
+    viewport()->unsetCursor();
+}
+
+void PlanView::setDrawPipeMode(bool active)
+{
+    m_drawingPipe = active;
+    if (active) m_drawingBelt = false;
+    if (active) { scene()->clearSelection(); viewport()->setCursor(Qt::CrossCursor); setFocus(); return; }
+    delete m_previewBelt; m_previewBelt = nullptr;
+    if (m_snapMarker) m_snapMarker->hide();
     viewport()->unsetCursor();
 }
 
@@ -304,7 +315,7 @@ void PlanView::placeBeltPoint(const QPointF &cursor)
     if (isStart) {
         if (isInsideBuilding(target.position))
             return;
-        m_previewBelt = new BeltItem(target, m_beltTier);
+        m_previewBelt = new BeltItem(target, m_drawingPipe ? m_pipeTier : m_beltTier, m_drawingPipe);
         scene()->addItem(m_previewBelt);
         return;
     }
@@ -370,12 +381,12 @@ QList<BeltConnector> PlanView::freeConnectors(bool forStart) const
     for (QGraphicsItem *item : all) {
         if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
             // A new belt starts where another ends, and the other way round
-            if (belt != m_previewBelt)
+            if (belt != m_previewBelt && belt->isPipe() == m_drawingPipe)
                 candidates.append(forStart ? belt->end() : belt->start());
         } else if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
             // Belts leave from outputs and arrive on inputs, fluids need pipes
             for (const BuildingPort &port : building->ports()) {
-                if (!port.isFluid && port.isInput != forStart)
+                if (port.isFluid == m_drawingPipe && port.isInput != forStart)
                     candidates.append({building->portPosition(port),
                                        building->portDirection(port)});
             }
@@ -394,11 +405,11 @@ bool PlanView::isBlocked(const QPointF &position, bool forStart) const
         if (const auto *belt = dynamic_cast<BeltItem *>(item)) {
             // Only one belt may leave from, or arrive at, a given point
             const QPointF used = forStart ? belt->start().position : belt->end().position;
-            if (belt != m_previewBelt && BeltItem::samePoint(used, position))
+            if (belt != m_previewBelt && belt->isPipe() == m_drawingPipe && BeltItem::samePoint(used, position))
                 return true;
         } else if (const auto *building = dynamic_cast<BuildingItem *>(item)) {
             for (const BuildingPort &port : building->ports()) {
-                const bool wrong = port.isFluid || port.isInput == forStart;
+                const bool wrong = (port.isFluid != m_drawingPipe) || port.isInput == forStart;
                 if (wrong && BeltItem::samePoint(building->portPosition(port), position))
                     return true;
             }
@@ -437,7 +448,7 @@ void PlanView::cancelBelt()
         m_previewBelt = nullptr;
         return;
     }
-    emit drawBeltCancelled();
+    if (m_drawingPipe) emit drawPipeCancelled(); else emit drawBeltCancelled();
 }
 
 QPointF PlanView::snapToGrid(const QPointF &position)
@@ -466,7 +477,7 @@ void PlanView::mouseDoubleClickEvent(QMouseEvent *event)
 
 void PlanView::keyPressEvent(QKeyEvent *event)
 {
-    if (m_drawingBelt && event->key() == Qt::Key_Escape) {
+    if ((m_drawingBelt || m_drawingPipe) && event->key() == Qt::Key_Escape) {
         cancelBelt();
         return;
     }
