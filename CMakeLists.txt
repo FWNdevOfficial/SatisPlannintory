@@ -110,6 +110,7 @@ qt_add_resources(SatisPlannintory "ui_icons"
         src/ui/texture/tools/catalog_icon.png
         src/ui/texture/tools/verify_icon.png
         src/ui/texture/tools/draw_belt_icon.png
+        src/ui/texture/tools/draw_pipe_icon.png
 )
 
 # Building textures, available at runtime under ":/textures/buildings/"
