@@ -1,0 +1,15 @@
+{
+    "id": "recipe_copper_ore",
+    "name": "Copper ore",
+    "machines": [
+        "ore_node"
+    ],
+    "cycle_time": 1,
+    "inputs": [],
+    "outputs": [
+        {
+            "id": "copper_ore",
+            "quantity": 1
+        }
+    ]
+}
