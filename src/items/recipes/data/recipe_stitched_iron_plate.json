@@ -1,0 +1,24 @@
+{
+    "id": "recipe_stitched_iron_plate",
+    "name": "Stitched iron plate",
+    "machines": [
+        "assembler"
+    ],
+    "cycle_time": 32,
+    "inputs": [
+        {
+            "id": "iron_plate",
+            "quantity": 10
+        },
+        {
+            "id": "wire",
+            "quantity": 20
+        }
+    ],
+    "outputs": [
+        {
+            "id": "reinforced_iron_plate",
+            "quantity": 3
+        }
+    ]
+}
