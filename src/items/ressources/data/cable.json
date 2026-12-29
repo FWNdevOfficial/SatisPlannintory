@@ -1,0 +1,6 @@
+{
+    "id": "cable",
+    "name": "Cable",
+    "stack_size": 200,
+    "item_type": "item"
+}
