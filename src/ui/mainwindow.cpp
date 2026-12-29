@@ -404,6 +404,11 @@ void MainWindow::createPropertiesPanel()
 
     m_nodeGroup = new QGroupBox(tr("Resource node"), panel);
     auto *nodeForm = new QFormLayout(m_nodeGroup);
+    m_extractorTypeCombo = new QComboBox(m_nodeGroup);
+    m_extractorTypeCombo->addItem(tr("Water Extractor"), "water_extractor");
+    m_extractorTypeCombo->addItem(tr("Ressource Well Extractor"), "resource_well_extractor");
+    m_extractorTypeCombo->addItem(tr("Oil Extractor"), "oil_extractor");
+    nodeForm->addRow(tr("Extractor type"), m_extractorTypeCombo);
     m_nodeTierCombo = new QComboBox(m_nodeGroup);
     m_nodeTierCombo->addItem("MK1", "mk1");
     m_nodeTierCombo->addItem("MK2", "mk2");
@@ -470,7 +475,7 @@ void MainWindow::createPropertiesPanel()
                     building->setRecipeId(m_recipeCombo->itemData(index).toString());
                 refreshProperties();
             });
-    connect(m_nodeTierCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
+    connect(m_extractorTypeCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {\n        if (m_updatingProperties || index < 0) return;\n        if (BuildingItem *building = m_view->selectedBuilding())\n            building->setExtractorType(m_extractorTypeCombo->itemData(index).toString());\n        refreshProperties();\n    });\n    connect(m_nodeTierCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (m_updatingProperties || index < 0) return;
         if (BuildingItem *building = m_view->selectedBuilding())
             building->setTier(m_nodeTierCombo->itemData(index).toString());
@@ -504,7 +509,7 @@ void MainWindow::refreshProperties()
     m_posY->setEnabled(hasBuilding);
     m_recipeCombo->setEnabled(hasBuilding);
     m_clockSpin->setEnabled(hasBuilding);
-    m_nodeGroup->setVisible(hasBuilding && building->typeId().endsWith("_node"));
+    const bool isOreNode = hasBuilding && building->typeId() == "ore_node";\n    const bool isFluidNode = hasBuilding && building->typeId() == "fluid_node";\n    m_nodeGroup->setVisible(isOreNode || isFluidNode);\n    m_extractorTypeCombo->setVisible(isFluidNode);\n    m_nodeTierCombo->setVisible(isOreNode);\n    m_nodePurityCombo->setVisible(isOreNode || (isFluidNode && building->extractorType() != "water_extractor"));
     m_nodeTierCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
     m_nodePurityCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
 
@@ -514,7 +519,7 @@ void MainWindow::refreshProperties()
         m_posY->setValue(0);
         m_recipeCombo->clear();
         m_clockSpin->setValue(100.0);
-        m_nodeTierCombo->setCurrentIndex(0);
+        m_nodeTierCombo->setCurrentIndex(0);\n        m_extractorTypeCombo->setCurrentIndex(0);
         m_nodePurityCombo->setCurrentIndex(1);
         m_powerUsageLabel->setText("-");
         m_recipeInputsLabel->setText("-");
@@ -527,7 +532,7 @@ void MainWindow::refreshProperties()
     }
 
     m_selectionLabel->setText(building->name());
-    m_nodeTierCombo->setCurrentIndex(m_nodeTierCombo->findData(building->tier()));
+    m_nodeTierCombo->setCurrentIndex(m_nodeTierCombo->findData(building->tier()));\n    m_extractorTypeCombo->setCurrentIndex(m_extractorTypeCombo->findData(building->extractorType()));
     m_nodePurityCombo->setCurrentIndex(m_nodePurityCombo->findData(building->purity()));
     m_posX->setValue(building->pos().x());
     m_posY->setValue(building->pos().y());
