@@ -275,13 +275,18 @@ void PlanView::removeSelectedBuildings()
         if (auto *building = dynamic_cast<BuildingItem *>(item))
             buildingsToDelete.insert(building);
 
+    QSet<QGraphicsItem *> deletedItems;
     for (QGraphicsItem *item : scene()->items()) {
         auto *belt = dynamic_cast<BeltItem *>(item);
         if (belt && (buildingsToDelete.contains(belt->startBuilding())
-                     || buildingsToDelete.contains(belt->endBuilding())))
+                     || buildingsToDelete.contains(belt->endBuilding()))) {
+            deletedItems.insert(belt);
             delete belt;
+        }
     }
     for (QGraphicsItem *item : selected) {
+        if (deletedItems.contains(item))
+            continue;
         if (dynamic_cast<BuildingItem *>(item) || dynamic_cast<BeltItem *>(item))
             delete item;
     }
