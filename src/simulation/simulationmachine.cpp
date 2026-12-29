@@ -105,11 +105,18 @@ void SimulationMachine::advanceTick()
     }
 
     m_state.cycleProgress += m_config.clockPercent;
-    if (m_state.cycleProgress < m_config.cycleDurationHundredthsOfTick)
-        return;
+    while (m_state.cycleRunning
+           && m_state.cycleProgress >= m_config.cycleDurationHundredthsOfTick) {
+        for (const auto &ingredient : m_config.outputs)
+            m_state.outputBuffers[ingredient.itemId] += ingredient.quantity;
+        m_state.cycleProgress -= m_config.cycleDurationHundredthsOfTick;
+        m_state.cycleRunning = false;
 
-    for (const auto &ingredient : m_config.outputs)
-        m_state.outputBuffers[ingredient.itemId] += ingredient.quantity;
-    m_state.cycleProgress -= m_config.cycleDurationHundredthsOfTick;
-    m_state.cycleRunning = false;
+        // Carry any fractional tick progress into the next cycle.
+        if (canStartCycle()) {
+            for (const auto &ingredient : m_config.inputs)
+                m_state.inputBuffers[ingredient.itemId] -= ingredient.quantity;
+            m_state.cycleRunning = true;
+        }
+    }
 }

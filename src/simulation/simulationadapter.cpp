@@ -37,9 +37,9 @@ QList<SimulationMachineConfig> SimulationAdapter::createMachines(
 
         SimulationMachineConfig config;
         config.id = buildingId;
-        config.clockPercent = qMax(0, qRound(building->clock()));
+        config.clockPercent = qMax(0, qRound(building->clock() * 100.0));
         config.cycleDurationHundredthsOfTick = qMax<qint64>(
-            1, qRound64(recipe->cycleTime * 60.0 * 100.0
+            1, qRound64(recipe->cycleTime * 60.0 * 10000.0
                         / qMax<qreal>(0.01, purityModifier)));
 
         for (const RecipeIngredient &input : recipe->inputs) {
