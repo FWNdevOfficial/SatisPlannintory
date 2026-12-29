@@ -521,8 +521,9 @@ void MainWindow::refreshProperties()
     m_extractorTypeCombo->setVisible(isFluidNode);
     m_nodeTierCombo->setVisible(isOreNode);
     m_nodePurityCombo->setVisible(isOreNode || (isFluidNode && building->extractorType() != "water_extractor"));
-    m_nodeTierCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
-    m_nodePurityCombo->setEnabled(hasBuilding && building->typeId().endsWith("_node"));
+    m_nodeTierCombo->setEnabled(isOreNode);
+    m_extractorTypeCombo->setEnabled(isFluidNode);
+    m_nodePurityCombo->setEnabled(isOreNode || (isFluidNode && building->extractorType() != "water_extractor"));
 
     if (!building) {
         m_selectionLabel->setText(tr("Select a machine to edit its properties."));
