@@ -1,0 +1,6 @@
+{
+    "id": "copper_sheet",
+    "name": "Copper sheet",
+    "stack_size": 200,
+    "item_type": "item"
+}
