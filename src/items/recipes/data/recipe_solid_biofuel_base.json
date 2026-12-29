@@ -1,0 +1,20 @@
+{
+    "id": "recipe_solid_biofuel_base",
+    "name": "Solid biofuel",
+    "machines": [
+        "constructor"
+    ],
+    "cycle_time": 4,
+    "inputs": [
+        {
+            "id": "biomass",
+            "quantity": 8
+        }
+    ],
+    "outputs": [
+        {
+            "id": "solid_biofuel",
+            "quantity": 4
+        }
+    ]
+}
