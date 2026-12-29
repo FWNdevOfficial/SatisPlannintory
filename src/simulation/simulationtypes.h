@@ -7,7 +7,7 @@ struct SimulationNodeConfig
 {
     QString id;
     QString itemId;
-    int itemsPerMinute = 0;
+    double itemsPerMinute = 0.0;
     int stackSize = 1;
     int clockPercent = 100;
 };

@@ -1,15 +1,19 @@
 #include "simulationnode.h"
 
 #include <algorithm>
+#include <QtMath>
 
 namespace {
-constexpr qint64 kProductionDenominator = 60LL * 60LL * 100LL;
+// Simulation runs at 60 ticks per second. Store the rate in millionths of
+// an item per minute so fractional rates remain deterministic.
+constexpr qint64 kRateScale = 1'000'000LL;
+constexpr qint64 kProductionDenominator = 60LL * 60LL * 100LL * kRateScale;
 }
 
 SimulationNode::SimulationNode(const SimulationNodeConfig &config)
     : m_config(config)
 {
-    m_config.itemsPerMinute = std::max(0, m_config.itemsPerMinute);
+    m_config.itemsPerMinute = std::max(0.0, m_config.itemsPerMinute);
     m_config.stackSize = std::max(1, m_config.stackSize);
     m_config.clockPercent = std::max(0, m_config.clockPercent);
 }
@@ -17,19 +21,20 @@ SimulationNode::SimulationNode(const SimulationNodeConfig &config)
 void SimulationNode::restoreState(const SimulationNodeState &state)
 {
     m_state.bufferedItems = std::clamp(state.bufferedItems, 0, m_config.stackSize);
-    m_state.productionRemainder = std::max<qint64>(0, state.productionRemainder);
+    m_state.productionRemainder = std::clamp<qint64>(
+        state.productionRemainder, 0, kProductionDenominator - 1);
 }
 
 void SimulationNode::advanceTick()
 {
     if (m_state.bufferedItems >= m_config.stackSize
-        || m_config.itemsPerMinute == 0
+        || m_config.itemsPerMinute <= 0.0
         || m_config.clockPercent == 0) {
         return;
     }
 
-    m_state.productionRemainder +=
-        static_cast<qint64>(m_config.itemsPerMinute) * m_config.clockPercent;
+    const qint64 scaledRate = qRound64(m_config.itemsPerMinute * kRateScale);
+    m_state.productionRemainder += scaledRate * m_config.clockPercent;
 
     while (m_state.productionRemainder >= kProductionDenominator
            && m_state.bufferedItems < m_config.stackSize) {

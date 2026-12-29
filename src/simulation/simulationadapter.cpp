@@ -45,7 +45,7 @@ QList<SimulationNodeConfig> SimulationAdapter::createNodes(
             SimulationNodeConfig config;
             config.id = QStringLiteral("%1/out%2").arg(buildingId).arg(outputIndex);
             config.itemId = output.id;
-            config.itemsPerMinute = qMax(0, qRound(output.quantity * baseCyclesPerMinute));
+            config.itemsPerMinute = qMax<qreal>(0.0, output.quantity * baseCyclesPerMinute);
             config.stackSize = qMax(1, item->stackSize);
             config.clockPercent = qMax(0, qRound(building->clock()));
             nodes.append(config);
