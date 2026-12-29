@@ -1,0 +1,24 @@
+{
+    "id": "recipe_iron_alloy_ingot",
+    "name": "Iron alloy ingot",
+    "machines": [
+        "foundry"
+    ],
+    "cycle_time": 12,
+    "inputs": [
+        {
+            "id": "iron_ore",
+            "quantity": 8
+        },
+        {
+            "id": "copper_ore",
+            "quantity": 2
+        }
+    ],
+    "outputs": [
+        {
+            "id": "iron_ingot",
+            "quantity": 15
+        }
+    ]
+}
