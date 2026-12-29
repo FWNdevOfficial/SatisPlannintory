@@ -38,6 +38,8 @@ private:
     void createPropertiesPanel();
     void refreshProperties();
     void runVerification();
+    // Verifies the plan first, then opens the controller if it is clean
+    void runSimulation();
 
     Ui::MainWindow *ui;
     BuildingCatalog m_catalog;
@@ -64,6 +66,8 @@ private:
     QDialog *m_verifyDialog = nullptr;
     QListWidget *m_issueList = nullptr;
     QList<PlanIssue> m_issues;
+
+    QDialog *m_simulationDialog = nullptr;
 };
 
 #endif // MAINWINDOW_H
