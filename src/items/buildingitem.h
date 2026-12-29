@@ -23,6 +23,7 @@ public:
         , m_name(type.name)
         , m_nominalPower(type.nominalPower)
         , m_tier(type.tier)
+        , m_extractorType(type.extractorType)
         , m_purity(type.purity)
         , m_ports(type.ports)
         , m_texture(texturePath(type.texture.isEmpty() ? type.id : type.texture))
@@ -38,7 +39,12 @@ public:
     qreal powerUsage() const
     {
         qreal basePower = m_nominalPower;
-        if (m_typeId.endsWith("_node")) {
+        if (m_typeId == "fluid_node") {
+            if (m_extractorType == "water_extractor") basePower = 20.0;
+            else if (m_extractorType == "oil_extractor") basePower = 40.0;
+            else if (m_extractorType == "resource_well_extractor") basePower = 0.0;
+        }
+        if (m_typeId == "ore_node") {
             if (m_tier == "mk1")
                 basePower = 5.0;
             else if (m_tier == "mk2")
@@ -49,6 +55,8 @@ public:
         return basePower * std::pow(m_clock / 100.0, 1.321928);
     }
     QString tier() const { return m_tier; }
+    QString extractorType() const { return m_extractorType; }
+    void setExtractorType(const QString &type) { m_extractorType = type; }
     void setTier(const QString &tier) { m_tier = tier; }
     QString purity() const { return m_purity; }
     void setPurity(const QString &purity) { m_purity = purity; }
@@ -162,6 +170,7 @@ private:
     QString m_name;
     qreal m_nominalPower = 0.0;
     QString m_tier = "mk1";
+    QString m_extractorType = "water_extractor";
     QString m_purity = "normal";
     QString m_recipeId;
     qreal m_clock = 100.0;
