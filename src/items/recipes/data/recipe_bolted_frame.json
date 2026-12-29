@@ -1,0 +1,24 @@
+{
+    "id": "recipe_bolted_frame",
+    "name": "Bolted frame",
+    "machines": [
+        "assembler"
+    ],
+    "cycle_time": 24,
+    "inputs": [
+        {
+            "id": "reinforced_iron_plate",
+            "quantity": 3
+        },
+        {
+            "id": "screws",
+            "quantity": 56
+        }
+    ],
+    "outputs": [
+        {
+            "id": "modular_frame",
+            "quantity": 2
+        }
+    ]
+}
